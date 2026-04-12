@@ -1,0 +1,85 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+{% block title %} Daily sales {% endblock %}
+
+    <!-- <script type="module" src="src/js/controller/salesController.js"></script> -->
+    {% block styles %}
+    <link rel="stylesheet" href="{% static '/src/css/page/sale.css' %}">
+    {% endblock%}
+    {% block pageName %} Daily Sales {%endblock%}
+{% block content %}
+    <section class="content px-5 py-2 overflow-y-scroll box-border h-9/10 mb-8">
+                    <div class="flex items-center justify-between">
+                        <p class="bg-clip-text text-transparent bg-linear-to-r from-cyan-600 to-blue-500 text-xl font-bold ">Dauda Sales</p>
+                            <div class="w-1/2">
+                            <section class="px-0 py-4">
+                            <div class="pagination flex justify-end items-center gap-3">
+                                <button class="cheveron left px-2 py-1 rounded-md  hover:bg-indigo-300  inset-shadow-sm inset-shadow-indigo-500/50 text-white items-center"><i data-lucide="chevron-left "></i></button>
+                                <span class="text-gray-600">Today</span>
+                                <button class="cheveron right px-2 py-1  hover:bg-indigo-300 rounded-md inset-shadow-sm inset-shadow-indigo-500/50 text-white items-center"><i data-lucide="chevron-right"></i></button>
+                            </div>
+
+
+                        </section>
+                            </div>
+                        </div>
+                    </div>
+                    <section class="modules mb-8  rounded-md  py-5 justify-between  flex  shadow-gray-400">
+                        <div class="flex text-gray-500 gap-5 border-gray-300 shadow-md/50 rounded-lg border ">
+                            <!-- <i data-lucide="home" class="w-5 h-5 inline-block text-gray-500"></i> <span class="text-gray-500">/</span> <span class="text-gray-700 font-medium">Category List</span> -->
+                            <div class="flex flex-col gap-2 ">
+                            <p>Sales</p>
+                            <h2 class="text-2xl font-semibold text-black ">N14,235.12</h2>
+                            <p>10k this month</p>
+                            </div>
+                            <div class="avater bg-indigo-100  rounded-md w-12 h-12 flex items-center justify-center grow-0 shrink-0">
+                                <i data-lucide="store" class="w-8 h-8"></i>
+                            </div>
+                        </div>
+                        <div class="flex text-gray-500 gap-5 border-r border-gray-300 px-6 shadow-md/50 rounded-lg  py-4">
+                            <!-- <i data-lucide="home" class="w-5 h-5 inline-block text-gray-500"></i> <span class="text-gray-500">/</span> <span class="text-gray-700 font-medium">Category List</span> -->
+                            <div class="flex flex-col gap-2 ">
+                            <p>Profit</p>
+                            <h2 class="text-2xl font-semibold text-black ">N14,235.12</h2>
+                            <p></p>
+                            </div>
+                            <div class="avater bg-indigo-100  rounded-md w-12 h-12 flex items-center justify-center grow-0 shrink-0">
+                                <i data-lucide="wallet" class="w-8 h-8"></i>
+                            </div>
+                        </div>
+                        <div class="flex text-gray-500 gap-5 border-r border-gray-300 px-6 shadow-md/50 rounded-lg  py-4 ">
+                            <!-- <i data-lucide="home" class="w-5 h-5 inline-block text-gray-500"></i> <span class="text-gray-500">/</span> <span class="text-gray-700 font-medium">Category List</span> -->
+                            <div class="flex flex-col gap-2 ">
+                            <p>Transaction</p>
+                            <h2 class="text-2xl font-semibold text-black ">N14,235.12</h2>
+                            <p>12⬆ than yestarday</p>
+                            </div>
+                            <div class="avater bg-indigo-100  rounded-md w-12 h-12 flex items-center justify-center grow-0 shrink-0">
+                                <i data-lucide="arrow-left-right" class="w-8 h-8"></i>
+                            </div>
+                        </div>
+                        <div class="flex text-gray-500 gap-5 0 px-6 shadow-md/50 rounded-lg  py-4 ">
+                            <!-- <i data-lucide="home" class="w-5 h-5 inline-block text-gray-500"></i> <span class="text-gray-500">/</span> <span class="text-gray-700 font-medium">Category List</span> -->
+                            <div class="flex flex-col gap-2 ">
+                            <p>Hour</p>
+                            <h2 class="text-2xl font-semibold text-black ">10</h2>
+                            <p>over shop life time</p>
+                            </div>
+                            <div class="avater bg-indigo-100  rounded-md w-12 h-12 flex items-center justify-center grow-0 shrink-0">
+                                <i data-lucide="clock" class="w-8 h-8"></i>
+                            </div>
+                        </div>
+                    </section>
+                    <section>
+                    <section class="salesSummary bg-white rounded-md px-3 py-5 shadow-md/50 shadow-gray-400">
+                        <h2 class="text-xl font-semibold text-gray-800 mb-4">Daily Sales Summary</h2>
+                            
+                            <div>
+                                <button></button>
+                            </div>
+                    </section>
+                    
+                            </section>
+                            
+                </section>
+{% endblock %}

@@ -1,0 +1,75 @@
+    <header id="top-bar" class="sticky top-0 z-10">
+    <div class="flex items-center justify-between px-6 py-2.5">
+
+                        <div class="flex items-center">
+                            <button id="toggle-sidebar" class="text-gray-500 hover:text-gray-700 mr-4">
+                                <i class="fas fa-bars"></i>
+                            </button>
+
+                            <h1 class="text-xl font-semibold text-gray-800 flex items-center">
+                                <span class="mr-2">{{ active_page }}</span>
+                            </h1>
+                        </div>
+
+                        <div class="flex items-center space-x-6">
+
+                            <!-- Notification -->
+                            <div class="relative">
+                                <button id="notification" class="text-gray-500 hover:text-gray-700 relative">
+                                    <i class="fas fa-bell"></i>
+
+                                    <span class="absolute flex size-3 top-0 right-0">
+                                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75"></span>
+                                        <span class="relative flex size-3 bg-red-500 text-white text-xs rounded-full items-center justify-center">5</span>
+                                    </span>
+                                </button>
+                            </div>
+
+                            <!-- Profile -->
+                            <div class="profile flex items-center relative cursor-pointer">
+                                <img src="./assets/images/destination_2.jpg" alt="" class="rounded-full w-10 h-10 shadow-sm" id="profile-detail">
+                                <span class="absolute bottom-0 left-7 w-3.5 h-3.5 bg-green-400 border-2 border-white rounded-full"></span>
+                            </div>
+
+                        </div>
+    </div>
+
+    <!-- dropdown -->
+    <div class="user-menu  w-65 absolute right-3 m-2 mt-0.5 px-4 py-4 flex flex-col gap-4 rounded-2xl shadow-lg">
+
+        <div class="flex items-center gap-3 border-b border-gray-700 pb-4">
+            <div class="imageContainer">
+            <img src="./assets/images/destination_2.jpg" class="profile-image w-12 h-12 rounded-full">
+            </div>
+            <span class=" text-sm leading-tight">
+                <p class="text-base tracking-wide font-bold">Hafiz Haruna</p>
+                <p class= text-xs tracking-wide ">Staff</p>
+            </span>
+        </div>
+        <ul class="menu-list text-sm space-y-3">
+            <li class="flex items-center gap-3 hover:text-white cursor-pointer">
+            <a href="">
+                <i data-lucide="user-pen"></i>
+                <span>My Profile</span>
+            </a>
+            </li>
+            <li class="flex items-center gap-3 hover:text-white cursor-pointer">
+            <a href="">
+                <i data-lucide="settings"></i>
+                <span>Settings</span>
+            </a>
+            </li>
+            <li class="flex items-center gap-3 hover:text-white cursor-pointer">
+            <a href="">
+                <i data-lucide="flag"></i>
+                <span>Report</span></a>
+            </li>
+        </ul>
+
+        <div class="pt-4 border-t border-gray-700 hover:text-red-500 cursor-pointer flex items-center gap-2">
+            <i data-lucide="log-out" class="w-5 h-5"></i>
+            <span>Logout</span>
+        </div>
+
+    </div>
+</header>

@@ -1,0 +1,74 @@
+from django.db import models
+
+# Create your models here.
+class Category(models.Model):
+    name = models.CharField(max_length=100, unique= True)
+
+    def __str__(self):
+        return self.name
+
+class Product(models.Model):
+    name = models.CharField(max_length=225, db_index=True)
+    barcode = models.CharField(max_length=100, unique=True, db_index=True)
+    category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True)
+    description = models.TextField(blank=True)
+
+    image = models.ImageField(upload_to="products/", blank=True, null=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.name
+    
+class Inventory(models.Model):
+    # each inventory has one inventory state
+    product = models.OneToOneField(Product, on_delete=models.CASCADE)
+    quantity = models.PositiveBigIntegerField(default=0)
+    low_stock_threshold = models.PositiveBigIntegerField(default=10)
+    
+    last_restocked = models.DateTimeField(null=True, blank=True)
+    total_stock_lifetime = models.PositiveBigIntegerField(default=0)
+
+    def is_low_stock(self):
+        return self.quantity <= self.low_stock_threshold
+
+
+class Pricing(models.Model):
+    product = models.OneToOneField(Product, on_delete=models.CASCADE)
+    retail_price = models.DecimalField(max_digits=10, decimal_places=2)
+    cost = models.DecimalField(max_digits=10, decimal_places=2)
+
+    is_pack = models.BooleanField(default=False)
+
+    case_selling_price = models.DecimalField(max_digits=10, decimal_places = 2, null=True, blank=True)
+    case_cost = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    case_count = models.PositiveIntegerField(null=True, blank=True)
+    pack_size = models.PositiveIntegerField(null=True, blank= True)
+
+    damaged_units = models.PositiveIntegerField(default=0)
+    
+    def gross_margin(self):
+        if self.retail_price > 0:
+            return ((self.retail_price - self.cost_price) / self.retail_price) * 100
+        
+    @property
+    def total_units(self):
+        if self.is_pack and self.pack_size and self.case_count:
+            return self.pack_size * self.case_count
+        return 0
+    
+class ProductAttribute(models.Model):
+    product = models.OneToOneField(Product, on_delete=models.CASCADE)
+    
+    fragile = models.BooleanField(default=False)
+    biodegradable = models.BooleanField(default=False)
+    expiry_date = models.DateField(null=True, blank=True)
+
+""" these fields in the table change in different rate
+    product info changes rarely,inventory changes daily sometimes hourly
+    pricing changes occationally sometimes historically tracked
+"""
+
+
+# Product List

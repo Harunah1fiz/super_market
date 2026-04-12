@@ -1,0 +1,36 @@
+from django import forms
+from .models import Product,Inventory,Pricing,ProductAttribute
+
+class ProductForm(forms.ModelForm):
+    class Meta:
+        model = Product
+        fields = ["name", "barcode", "category", "description", "image"]
+
+
+class InventoryForm(forms.ModelForm):
+    class Meta:
+        model = Inventory
+        fields = ["quantity", "low_stock_threshold"]
+
+
+class PricingForm(forms.ModelForm):
+    class Meta:
+        model = Pricing
+        fields = [
+            "retail_price",
+            "cost",
+            "is_pack",
+            "case_selling_price",
+            "case_cost",
+            "case_count",
+            "pack_size",
+            "damaged_units"
+        ]
+
+class ProductAttributeForm(forms.ModelForm):
+    class Meta:
+        model = ProductAttribute
+        fields = ["fragile", "biodegradable", "expiry_date"]
+        widgets = {
+            'expiry_date': forms.DateInput(attrs={'type': 'date'})
+        }

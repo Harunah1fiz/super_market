@@ -1,0 +1,144 @@
+@import "tailwindcss";
+
+:root{
+    --glass-1: #00c6ff;   
+    --glass-2: rgb(20, 71, 230);  
+    --glass-3: #1e3a8a; 
+    --skyblue : rgb(121, 164, 206);
+    --lightblue : rgb(173, 216, 230);
+    --darkblue : rgb(25, 25, 112);
+    --gray : rgb(128, 128, 128);
+    --realgray: rgb(39, 47, 65);
+    --realgrayLight: rgb(209, 215, 222);
+    --icongray: hsl(222, 5%, 60%);
+    --bg-color:rgb(231, 234, 240);
+    --defaultbtn: rgb(20, 71, 230);
+    --iconColor :  rgb(46, 54, 92);
+    --bg: rgb(231, 234, 240);
+    --light: #ffffff;
+    --dark:  rgba(44, 100, 230, 0.159);
+    --innerShadow: inset 4px 4px 6px var(--dark), inset -4px -4px 5px var(--light);
+    --outerShadow--innerShadow: inset 4px 4px 6px var(--light), inset -4px -4px 5px var(--dark);
+}
+*{
+    font-family: sans-serif;
+}
+body{
+    background-color: var(--bg);
+    
+}
+
+.alert-container {
+    position: fixed;
+    top: 20px;
+    left: 85%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 300px;
+    height: 80px;
+    
+}
+
+/* .alert {
+    min-width: 300px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    opacity: 0;
+    transform: translateX(30px);
+    animation: slideDown 0.3s ease forwards;
+} */
+
+/* Animation */
+@keyframes slideDown {
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Optional exit animation */
+.alert.hide {
+    animation: slideUp 0.3s ease forwards;
+}
+
+@keyframes slideUp {
+    to {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+}
+
+/* Variants */
+/* .alert.success { background: #16a34a; }
+.alert.danger  { background: #dc2626; }
+.alert.warning { background: #f59e0b; }
+.alert.headsup { background: #2563eb; } */
+
+
+thead svg.lucide {
+    width: 0.8rem;
+    height: 1rem;
+    vertical-align: middle;
+    margin-left: 4px;
+    
+}
+*{
+    box-sizing: border-box;
+        scrollbar-width: thin;
+    scrollbar-color: rgba(107, 114, 128, 0.5) transparent;
+    
+}
+/* shadow inner */
+.neo-inner{
+    background-color:  var(--bg);
+    border-radius: 8px;
+    border: 1px solid var(--color-gray-300);
+    box-shadow:
+    inset 0.25em 0.25em 0.5em var(--dark),
+    inset -0.25em -0.25em 0.5em var(--light);
+    color: rgb(46, 54, 92);
+    font-size: 14px;
+    padding: 15px 30px;
+    transition: all 0.2s ease-in-out;
+    
+}
+/* gradiant font */
+.gradiant-font,.cartItem td:first-child,.cartItem th,.cartBox span, .add-btn .label{
+    font-weight: 500;
+    color: transparent;
+    background-clip: text;
+    letter-spacing: -0.02em;
+    -webkit-background-clip: text;
+    text-shadow: 0 0.05em 0.15em rgba(0, 0, 0, 0.25);
+}
+
+.hidden{
+    display: none;
+}
+.modules > div, .salesSummary{
+    border: 1px solid var(--color-gray-300);
+    width: 100%;
+    border-radius: 10px;
+    background-color:  rgb(231, 234, 240);
+    box-shadow:
+            0.5em 0.5em 12px var(--dark),
+            -0.5em -0.5em 12px var(--light);
+}
+.modules > div .avater{
+    width: 45px;
+    height: 45px;
+    padding: 5px;
+    background-color: rgb(231, 234, 240);
+    box-shadow:
+    inset 0.18em 0.18em 2px var(--dark),
+    inset -0.18em -0.18em 2px var(--light);
+    border: 1px solid var(--color-gray-300);
+}
