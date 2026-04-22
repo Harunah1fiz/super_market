@@ -81,7 +81,7 @@ class PreviewView {
                     ${
                       product.isPack
                         ? `<button class="add-pack bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600 cursor-pointer"
-                            data-pack="${product.packSize}">
+                            data-pack="${product.packSize}" ${product.stock < product.packSize ? "disabled" : ""}>
                             +1 PKg
                         </button>`
                         : ``

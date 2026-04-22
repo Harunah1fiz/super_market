@@ -6,7 +6,8 @@ from django.db.models import Sum, F, Count,ExpressionWrapper, DecimalField
 from django.db.models.functions import Coalesce,Cast
 from decimal import Decimal
 from django.utils import timezone
-from .models import Product, Inventory, Category
+from .models import Product, Inventory, Category, Pricing, ProductAttribute
+from django.shortcuts import get_object_or_404
 from sales_monitor.models import Sale
 from .forms import(
     ProductForm,
@@ -165,6 +166,7 @@ def active_products(request):
     products = Product.objects.filter(is_active=True).select_related('inventory','pricing'
     ).values(
         "id",
+        "slug",
         "name",
         "barcode",
         "image",
@@ -183,6 +185,7 @@ def active_products(request):
     for p in products:
         product_list.append({
             "id": p["id"],
+            "slug": p["slug"],
             "name": p["name"],
             "barcode": p["barcode"],
             "image": p["image"],
@@ -198,3 +201,40 @@ def active_products(request):
     return JsonResponse(product_list,safe=False)
 
 
+def edit_product(request, pk):
+    product = Product.objects.get(pk=pk)
+    inventory = Inventory.objects.get(product=product)
+    pricing = Pricing.objects.get(product=product)
+    attributes = ProductAttribute.objects.get(product=product)
+
+    if request.method == 'POST':
+        product_form = ProductForm(request.POST, request.FILES, instance=product)
+        inventory_form = InventoryForm(request.POST, instance=inventory)
+        pricing_form = PricingForm(request.POST, instance=pricing)
+        attribute_form = ProductAttributeForm(request.POST, instance=attributes)
+
+        if(
+            product_form.is_valid()
+            and inventory_form.is_valid()
+            and pricing_form.is_valid()
+            and attribute_form.is_valid()
+        ):
+            product_form.save()
+            inventory_form.save()
+            pricing_form.save()
+            attribute_form.save()
+
+            return redirect("products")
+    else:
+        product_form = ProductForm(instance=product)
+        inventory_form = InventoryForm(instance=inventory)
+        pricing_form = PricingForm(instance=pricing)
+        attribute_form = ProductAttributeForm(instance=attributes)
+    context = {
+        'active_page': 'add Product',
+        "product_form": product_form,
+        "inventory_form": inventory_form,
+        "pricing_form": pricing_form,
+        "attribute_form": attribute_form
+    }
+    return render(request, 'product/add_product.html', context)

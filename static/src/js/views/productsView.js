@@ -42,7 +42,27 @@ class ProductView extends View {
 
         // update stock
         const stockEl = el.querySelector('.stock');
+        const addBtn = el.querySelector('.add-pack') || el.querySelector('.add-single');
+        if (addBtn) {
+            if (product.isPack) {
+                addBtn.disabled = product.stock < product.packSize;
+                addBtn.title = product.stock < product.packSize ? 'Not enough stock' : '';
+                addBtn.textContent = product.stock < product.packSize ? 'Out of pack' : '+1 PKg';
+
+            } else {
+                // addBtn.disabled = product.stock <= 0;
+
+            }
+        }
         if (stockEl) {
+            if (product.stock <= 0) {
+                stockEl.textContent = 'Out of stock';
+                stockEl.classList.add('text-red-500');
+                
+            } else {
+                stockEl.textContent = `Stock: ${product.stock}`;
+                stockEl.classList.remove('text-red-500');
+            }
             stockEl.textContent = `Stock: ${product.stock}`;
         }
     }

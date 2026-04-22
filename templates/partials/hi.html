@@ -166,7 +166,7 @@
                         class="block text-sm font-medium mb-1"
                         >Damaged pieces</label
                         >
-                        {{pricing_form.damaged_units|add_class:"hidden"|attr:"id:damaged_master"}} 
+                        {{pricing_form.damaged_units|add_class:""|attr:"id:damaged_master"}} 
                         {% if pricing_form.damaged_units.errors %}
                         <p class="text-red-500 text-xs italic mt-1">
                         {{ pricing_form.damaged_units.errors.0 }}

@@ -1,10 +1,43 @@
 import InventorySettingView from "../addProdutView/InventorySettingView.js"
 import productImageView from "../addProdutView/productImageView.js";
 import ProductState from "../addProdutView/ProductState.js"
+import suggestionView from "../addProdutView/suggestionView.js";
 import * as model from '../ProductInvmodel.js'
+import productSearchView from "../addProdutView/productSearchView.js";
 
 
 
+
+let searchTimer;
+const controlSearch = function(){
+    try{
+        const query = productSearchView.getQuery()
+        console.log(query);
+        if(!query){
+            suggestionView.hide();
+            return;
+        }
+        suggestionView.show();
+        model.loadProductSuggestions(query);
+        suggestionView.render(model.state.search.result);
+        
+    }catch(err){
+        suggestionView.renderError(err.message);
+    }
+}
+const controlSearchDebouncing = function(){
+    
+    clearTimeout(searchTimer)
+    suggestionView.renderSpinner()
+    searchTimer = setTimeout(()=>{
+        controlSearch();
+    },500)
+}
+document.addEventListener('click', e => {
+    if (!e.target.closest('.search')) {
+        suggestionView.hide();
+    }
+});
 
 const isComplete = data =>
     Object.values(data).every(v=> Number.isFinite(v) && v >=0);
@@ -46,6 +79,7 @@ const init = function(){
     InventorySettingView.addHandlerPackToggle(packController);
     productImageView.addHandlerUploadImage(uploadProductImage);
     productImageView.addHandlerRemoveImage(removeProductImage)
+    productSearchView.addHandlerSearch(controlSearchDebouncing)
 
 }
 init()

@@ -1,5 +1,5 @@
 from django.db import models
-
+from django.utils.text import slugify
 # Create your models here.
 class Category(models.Model):
     name = models.CharField(max_length=100, unique= True)
@@ -9,7 +9,8 @@ class Category(models.Model):
 
 class Product(models.Model):
     name = models.CharField(max_length=225, db_index=True)
-    barcode = models.CharField(max_length=100, unique=True, db_index=True)
+    slug = models.SlugField(max_length=100, db_index=True, blank=True, null=True)
+    barcode = models.CharField(max_length=100, unique=True, db_index=True,blank=True, null=True)
     category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True)
     description = models.TextField(blank=True)
 
@@ -20,6 +21,11 @@ class Product(models.Model):
 
     def __str__(self):
         return self.name
+    
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name)
+        super().save(*args, **kwargs)
     
 class Inventory(models.Model):
     # each inventory has one inventory state
@@ -50,7 +56,7 @@ class Pricing(models.Model):
     
     def gross_margin(self):
         if self.retail_price > 0:
-            return ((self.retail_price - self.cost_price) / self.retail_price) * 100
+            return ((self.retail_price - self.cost) / self.retail_price) * 100
         
     @property
     def total_units(self):

@@ -680,9 +680,14 @@
     .spinner {
     font-size: 28px;
     position: relative;
-    display: inline-block;
-    width: 1em;
-    height: 1em;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    transform: translateX(-20px);
+    height: 2rem;
+    }
+    .spinner > div{
+        position: relative;
     }
     .spinner.larger{
         font-size: 40px;
@@ -821,4 +826,68 @@
 .cheveron:active{
     transform: scale(0.97);
     
+}
+/* search suggest */
+.search_suggest {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+    opacity: 0;
+    
+    
+}
+
+.search_suggest.active {
+    
+        max-height: 250px;
+    transition: height .3s ease-out;
+    overflow: hidden;
+    opacity: 1;
+    overflow-y: scroll;
+    scrollbar-width: none;
+    z-index: 10;
+}
+
+.search_suggest.no-result {
+    max-height: 50px;
+    opacity: 1;
+    padding: 8px;
+}
+
+.search_suggest li{
+    padding: 4px;
+    font-weight:bold ;
+    position: relative;
+    bottom: 0px;
+    transition: all .3s ease-in-out;
+}
+.search_suggest li:hover{
+    background: rgba(44, 100, 230, 0.29);
+    bottom: 5px;
+    
+    
+}
+
+.out-shadow{
+    box-shadow:
+        0.2em 0.3em 0.5em var(--dark),
+        -0.3em -0.1em 0.5em var(--light);
+    transition: all .3s ease-in-out;
+}
+.search_suggest li:hover .out-shadow{
+    box-shadow: none;
+    border:1px solid var(--color-gray-300);
+        box-shadow:
+        inset
+        1px 2px 10px var(--light),
+        inset
+        -1px -2px 0.5em var(--dark);
+}
+
+.imageContainer{
+        border: 1px solid var(--color-gray-300);
+        border-radius: 10px;
+        box-shadow:
+        0.25em 0.25em 0.9em var(--dark),
+        -0.25em -0.25em 0.9em var(--light);
 }

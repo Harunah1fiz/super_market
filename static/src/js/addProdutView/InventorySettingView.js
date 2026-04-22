@@ -63,14 +63,17 @@ class InventoryProjectionView {
 
       const data = this._getInventoryData();
       if (!this._isComplete(data)) return;
-
+      this._inputs.damagedMaster.required = false;
+      
       if(!this._isPack){
-
-        this._inputs.damagedMaster.value = this._inputs.damagedPieces.value
+        
+        this._inputs.damagedMaster.value = data.damagedPieces
       }
       else{
-        this._inputs.damagedMaster.value = this._inputs.damagedUnits.value
+        
+        this._inputs.damagedMaster.value = data.damagedPieces;
       }
+      console.log(this._inputs.damagedMaster.value);
       return handler(data)
     });
   }
@@ -83,13 +86,7 @@ class InventoryProjectionView {
     this._inputs.markupMar.value = data.markup;
     this._inputs.grossProj.value = data.grossProfit;
     this._inputs.cost.value = data.costPerUnit;
-    this._inputs.itemQty.value = data.totalUnits
-    // if(this._inputs.damagedMaster.value !== '' && !this._isPack){
-    //   this._inputs.damagedPieces.value = this._inputs.damagedMaster.value
-    // }else{
-    //   this._inputs.damagedUnits.value = this._inputs.damagedMaster.value
-      
-    // }
+    // this._inputs.itemQty.value = data.totalUnits
 
   }
 

@@ -305,6 +305,7 @@ const barcodeMap = new Map();
 const createProductObject = function (product) {
     return {
         id:        product.id,
+        slug:      product.slug,
         barcode:   product.barcode,
         name:      product.name,
         image:     product.image,        // API field is "image"

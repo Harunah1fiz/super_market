@@ -5,6 +5,9 @@
     <link rel="stylesheet" href="{% static '/src/css/page/addProduct.css' %}" />
     {% endblock%} 
     {% block scripts %}
+     <script>
+    const editProductBaseUrl = "{% url 'edit_product' 0 %}";
+</script>
     <script
     type="module"
     src=" {% static 'src/js/controller/productController.js' %}"
@@ -18,7 +21,7 @@
     <section class="content px-5 overflow-y-scroll box-border h-9/10 mb-10">
     <form method="POST" enctype="multipart/form-data">
         {% csrf_token %}
-        <div class="my-4 mx-3 flex items-center justify-between">
+        <div class="my-4 mx-3 flex items-center justify-between relative search__container">
         <div>
             <label class="block text-sm font-medium mb-1">Search Product</label>
             <div
@@ -28,16 +31,23 @@
             <input
                 type="text"
                 placeholder="Search product name / scan barcode"
-                class="flex-1 ml-3 outline-none border-none focus:ring-0"
+                class="flex-1 ml-3 outline-none border-none focus:ring-0 search__field"
             />
             </div>
+            <ul class="module_inner search_suggest absolute left-0 mt-1 w-90 bg-white rounded-md shadow-md ">
+
+            </ul>
         </div>
+
         <div class="AddProduct">
             <a
             href="{% url 'add_product' %}"
             class="px-3 neo-btn neutral py-2 text-bold text-gray-500 rounded-lg"
             >Discard</a
             >
+            {% if product_form.instance.pk %}
+            <input type="submit" value="update" class="px-3 neo-btn success">
+            {% else %}
             <input
             type="submit"
             name=""
@@ -45,6 +55,7 @@
             value="Save"
             class="px-3 neo-btn success"
             />
+            {% endif %}
         </div>
         </div>
         <section class="product-detail flex gap-5 mx-3 mb-6">
@@ -380,4 +391,5 @@
 
         {% endblock %}
     </form>
+   
     </section>

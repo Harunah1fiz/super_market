@@ -170,9 +170,19 @@ const controlLoadProducts = async function () {
 
 const controlAddtoCart = function (barcode,qty) {
     try {
+        
+        const product = model.state.products.find(p=> p.barcode === barcode)
+        if (!product) throw new Error('Product not found');
+
+        if (product.stock <= 0) {
+            return cartview.renderErrorAlert(`Sorry, ${product.name} is out of stock!`);
+        }
+
+        if (qty > product.stock) {
+            return cartview.renderErrorAlert(`Only ${product.stock} ${product.name} left in stock!`);
+        }
         model.addTocart(barcode,qty);
         cartview.render(model.state.cart);
-        const product = model.state.products.find(p=> p.barcode === barcode)
         productsView.updateProduct(product)
         totalView.render(model.state.Transaction);
     } catch (err) {
@@ -182,16 +192,28 @@ const controlAddtoCart = function (barcode,qty) {
 
 const controlUpdateCart = function (type, id) {
     try {
+        const product = model.state.products.find(p => p.id == id);
+        if (!product) return;
+
+        // Prevent increasing beyond stock
+        if (type === 'add' && product.stock < 0) {
+            return cartview.renderErrorAlert(`Sorry, ${product.name} is out of stock!`);
+        }
         if (type === 'add') model.increaseQty(id);
         if (type === 'sub') model.decreaseQty(id);
         if (type === 'del') model.removeItem(id);
 
+        
         cartview.render(model.state.cart);
-        totalView.render(model.state.Transaction);      
-        const product = model.state.products.find(p => p.id == id);
-        console.log(product);
+        totalView.render(model.state.Transaction);
+
+        productsView.updateProduct(product);
         if (product){
+            if(product.stock <= 0){
+                cartview.renderErrorAlert(`Sorry, ${product.name} is out of stock!`)
+            }
             productsView.updateProduct(product)
+            
         }
 
     } catch (err) {

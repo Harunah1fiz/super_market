@@ -1,3 +1,4 @@
+import { storage } from "./utils/storage.js";
 
 export const state = {
     product: {},
@@ -18,6 +19,19 @@ export const state = {
 
 }
 
+export const loadProductSuggestions = function(query){
+    try{
+        state.search.query = query;
+        // Simulate search results (replace with actual search logic)
+        const allProducts = storage.getProducts();
+        const result = allProducts.filter(product => product.name.toLowerCase().includes(query.toLowerCase())|| product.barcode.includes(query));
+        state.search.result = result;
+
+        if(result.length === 0) throw new Error('No item with this name found');
+    }catch(err){
+        throw err;
+    }
+}
 export const calculateInventoryPackProjection = function(data){
     // Convert to numbers
     
