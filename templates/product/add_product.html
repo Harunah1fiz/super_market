@@ -7,7 +7,7 @@
     {% block scripts %}
      <script>
     const editProductBaseUrl = "{% url 'edit_product' 0 %}";
-</script>
+    </script>
     <script
     type="module"
     src=" {% static 'src/js/controller/productController.js' %}"
@@ -46,6 +46,7 @@
             >Discard</a
             >
             {% if product_form.instance.pk %}
+            <input type="text" name="product_id" value="{{ product_form.instance.pk }}" class="hidden" id="product_id">
             <input type="submit" value="update" class="px-3 neo-btn success">
             {% else %}
             <input
@@ -101,9 +102,7 @@
                 </div>
             </section>
             </div>
-            <div
-            class="module_inner bg-white px-4 py-4 rounded-lg shadow-md product__upload-image"
-            >
+            <div class="module_inner bg-white px-4 py-4 rounded-lg shadow-md product__upload-image">
             <p class="block text">Product Image</p>
             <small class="text-gray-500 px-3">Add Product Image</small>
             {% if product_form.image.errors %}
@@ -112,16 +111,34 @@
             </p>
             {% endif %}
             <div class="addPicture flex m-4 items-center justify-center">
-                {{ product_form.image|add_class:"mt-2 hidden"|attr:"id:product-image"}}
+                <!-- {{ product_form.image|add_class:"mt-2"|attr:"id:product-image"}} -->
+                <input type="file" 
+                name="{{ product_form.image.html_name }}" 
+                id="product-image" 
+                accept="image/*" 
+                class="hidden">
                 <!-- <input type="file" id="product-image" name="product-image" accept="image/*" class="mt-2 hidden"> -->
+                
                 <label for="product-image" class="cursor-pointer">
-                <div
-                    class="inputText image-holder w-100 h-60 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-gray-100 text-gray-400"
-                >
+                
+                <div class="inputText image-holder w-100 h-60 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:bg-gray-100 text-gray-400">
+                {% if product.image %}
+                <div class="imageContainer flex flex-col  rounded-md  w-40">
+                    <figure class="flex justify-center">
+                    <img src="{{ product.image.url }}" alt="Upload" class="w-30 h-30 object-cover mb-2">
+                    </figure>
+                    <div class="text-sm border-gray-300 border-t border-b pt-2 pb-2 font-bold ">
+                        <p>{{ product.image.name }}</p>
+                        <span>{{ product.image.size|filesizeformat }}</span>
+                    </div>
+                    <button class="hover:text-red-400 remove-image">remove Image</button>
+                </div>
+                {% else %}
                     <div class="flex flex-col justify-center items-center">
                     <p>click to upload image</p>
                     <i data-lucide="image-plus" class="w-10 h-10"></i>
                     </div>
+                {% endif %}
 
                     <!-- <div class="imageContainer flex flex-col  rounded-md  w-40">
                                                 <figure class="flex justify-center">
@@ -135,6 +152,7 @@
                                             </div> -->
                 </div>
                 </label>
+                
             </div>
             </div>
             <div class="module_inner px-4 py-4 rounded-lg shadow-md">
@@ -168,25 +186,27 @@
                 >
                     <div class="flex items-center justify-between mb-3">
                     <label for="product">Add to stock:</label>
-                    {{ inventory_form.quantity|add_class:"w-30 border border-gray-300 rounded-md px-3 py-2"|attr:"id:product-qunatity"}}
-                    <!-- <input type="number" id="product-quantity" name="product-quantity" class="w-30 border border-gray-300 rounded-md px-3 py-2" required> -->
+                    
+                    <input type="number" id="Add-quantity" name="add-quantity" class="w-30 border border-gray-300 rounded-md px-3 py-2" value="0">
                     </div>
                     <div class="flex items-center justify-between mb-3">
                     <label for="inventory-report">Low Inventory Alert:</label>
                     {{ inventory_form.low_stock_threshold|add_class:"w-30 border border-gray-300 rounded-md px-3 py-2"|attr:"id:inventory-report"}}
                     <!-- <input type="number" id="inventory-report" name="product-quantity" class="w-30 border border-gray-300 rounded-md px-3 py-2" required> -->
                     </div>
+                    {% if product_form.instance.pk %}
                     <button
-                    class="neo-add addCategory px-4 py-2 rounded-md gap-1.5 text-white items-center shrink"
+                    class="neo-add addCategory px-4 py-2 rounded-md gap-1.5 text-white items-center shrink confirm__addstock"
                     type="button"
                     >
                     Confirm
                     </button>
-                    <div class="flex flex-col gap-2 text-gray-400 m-2 text-sm">
-                    <p>Product in stock now: 54</p>
-                    <p>Last time restocked: 24th November 2022</p>
-                    <p>Total stock over lifetime: 2430</p>
+                    <div class="flex flex-col gap-2 text-gray-400 m-2 text-sm additional-info">
+                    <p>Product in stock now: {{ product.inventory.quantity }}</p>
+                    <p>Last time restocked: {{ product.inventory.last_restocked|date:"d M Y" }}</p>
+                    <p>Total stock over lifetime: {{ product.inventory.total_stock_lifetime }}</p>
                     </div>
+                    {% endif %}
                 </section>
                 <section
                     class="panel-2 panel__content animate-fadeInLeft delay-200"
@@ -232,42 +252,82 @@
         </section>
 
         <section class="flex flex-col gap-6 h-fit basis-2/5">
+            {% if product_stats %}
+                            <div
+            class="module_inner product_profit grid grid-cols-4 bg-white p-6 rounded-lg shadow-md gap-3 text-sm text-gray-500"
+            >
+            <div>
+                <p>Today</p>
+                <p class="color font-bold {% if product_stats.today < product_stats.yesterday %} text-red-700{%else%}text-green-700{%endif%} ">₦{{ product_stats.today|floatformat:2 }}</p>
+            </div>
+            <div>
+                <p>this week</p>
+                <p class="color font-bold" style="color: green">₦{{ product_stats.this_week|floatformat:2 }}</p>
+            </div>
+            <div>
+                <p>this mnth</p>
+                <p class="color" style="color: green">₦{{ product_stats.this_month|floatformat:2 }}</p>
+            </div>
+            <div>
+                <p>this yr</p>
+                <p class="color" style="color: green">₦{{ product_stats.this_year|floatformat:2 }}</p>
+            </div>
+            <div>
+                <p>yesterday</p>
+                <p class="color" style="color: green">₦{{ product_stats.yesterday|floatformat:2 }}</p>
+            </div>
+            <div>
+                <p>lst week</p>
+                <p class="color" style="color: green">₦{{ product_stats.last_week|floatformat:2 }}</p>
+            </div>
+            <div>
+                <p>lst mnth</p>
+                <p class="color" style="color: green">₦{{ product_stats.last_month|floatformat:2 }}</p>
+            </div>
+            <div>
+                <p>lst yr</p>
+                <p class="color" style="color: green">₦{{ product_stats.last_year|floatformat:2 }}</p>
+            </div>
+            </div>
+            {% else%}
             <div
             class="module_inner product_profit grid grid-cols-4 bg-white p-6 rounded-lg shadow-md gap-3 text-sm text-gray-500"
             >
             <div>
                 <p>Today</p>
-                <p class="color font-bold" style="color: green">10</p>
+                <p class="color font-bold" >N/A</p>
             </div>
             <div>
-                <p>This week</p>
-                <p class="color font-bold" style="color: green">10</p>
+                <p>this week</p>
+                <p class="color font-bold" >N/A</p>
             </div>
             <div>
-                <p>This month</p>
-                <p class="color" style="color: green">10</p>
+                <p>this mnth</p>
+                <p class="color" >N/A</p>
             </div>
             <div>
-                <p>This year</p>
-                <p class="color" style="color: green">10</p>
+                <p>this yr</p>
+                <p class="color" >N/A</p>
             </div>
             <div>
                 <p>yesterday</p>
-                <p class="color" style="color: green">10</p>
+                <p class="color" >N/A</p>
             </div>
             <div>
-                <p>Last week</p>
-                <p class="color" style="color: green">10</p>
+                <p>lst week</p>
+                <p class="color" >N/A</p>
             </div>
             <div>
-                <p>Last month</p>
-                <p class="color" style="color: green">10</p>
+                <p>lst mnth</p>
+                <p class="color" >N/A</p>
             </div>
             <div>
-                <p>Last year</p>
-                <p class="color" style="color: green">10</p>
+                <p>lst yr</p>
+                <p class="color" >N/A</p>
             </div>
             </div>
+            {% endif %}
+
             <div class="module_inner product_profit product_profit_margin p-4 rounded-lg shadow-md gap-4"
             >
             <section class="flex justify-between items-center">

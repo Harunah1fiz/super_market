@@ -1,3 +1,5 @@
+from time import timezone
+
 from django.shortcuts import render
 import json
 from django.http import JsonResponse
@@ -53,3 +55,5 @@ def checkout(request):
         return JsonResponse({'message': 'sale Saved successfully'})
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=400)
+
+

@@ -7,33 +7,48 @@ _parentElement = document.querySelector(".modal-detail");
   _window = document.querySelector(".modal-detail");
   _cancelBtn = document.querySelector(".exit")
 
-  toggleDetailWindow() {
-    this._overlay.classList.toggle("hidden");
-    this._window.classList.toggle("hidden");
-  }
+    toggleDetailWindow() {
+        this._overlay.classList.toggle("hidden");
+        this._window.classList.toggle("hidden");
+    }
+
+
 
   addHandlerMoreDetail(handler) {
     this._superParent.addEventListener("click", (e) => {
-      const editBtn = e.target.closest(".edit");
+        const editBtn = e.target.closest(".edit");
 
-      if (!editBtn) return;
+        if (!editBtn) return;
 
-      const id = editBtn.dataset.id;
+        const id = editBtn.dataset.id;
         handler(id);
       this.toggleDetailWindow(); // open modal
 
        //  fetch product this._data
     });
   }
-
+    addHandlerSaveChanges(handler){
+        
+        this._parentElement.addEventListener("click", (e) => {
+            const saveBtn = e.target.closest(".saveChanges");
+            const checkBtn = document.querySelector('.isActive').checked
+            if(!saveBtn) return;
+            handler(checkBtn);
+            this.toggleDetailWindow();
+            setTimeout(() => {
+                
+                window.location.reload();
+            }, 500);
+        })
+    }
 
 
   _generateMarkup() {
     console.log(this._data);
     return `
-                            <div class="model-header  ">
+                            <div class="model-header">
                                 <h2 class="text-xl font-semibold">Detail of ${this._data.name}</h2>
-                                    <button class="close close-modal"><i this._data-lucide="x" class="w-5 h-5"></i></button>
+                                    <button class="close close-modal"><i data-lucide="x" class="w-5 h-5"></i></button>
                                 </div>
                                 <section class="model-body " >
                                     <div class="modalContent">
@@ -57,15 +72,15 @@ _parentElement = document.querySelector(".modal-detail");
                                         <li class="status">
                                             <p>status:</p>
                                             <div class="relative w-13 h-5 inline-block">
-                                            <input type="checkbox" name="" id="switch-component-5" class="peer appearance-none w-10 h-5 border border-gray-400/50 rounded-full  inset-shadow-sm inset-shadow-gray-500/50  transition-colors duration-200 checked:bg-indigo-500" ${this._data.status ? 'checked':''}>
-                                            <label for="switch-component-5" class="absolute top-0.5 left-0 ml-1 w-4 h-4 rounded-full bg-white shadow-sm peer-checked:translate-x-4.5  peer-checked:border-slate-800 cursor-pointer transition-transform duration-200"></label>
+                                            <input type="checkbox" name="" id="switch-component-${this._data.id}" class="peer appearance-none w-10 h-5 border border-gray-400/50 rounded-full  inset-shadow-sm inset-shadow-gray-500/50  transition-colors duration-200 checked:bg-indigo-500 isActive" ${this._data.status ? 'checked':''}>
+                                            <label for="switch-component-${this._data.id}" class="absolute top-0.5 left-0 ml-1 w-4 h-4 rounded-full bg-white shadow-sm peer-checked:translate-x-4.5  peer-checked:border-slate-800 cursor-pointer transition-transform duration-200"></label>
                                             </div>
                                         </li>
                                     </ul>
                                     </div>
                                     <div class="totalEarning flex justify-between items-center mt-4 border-t pt-4">
                                             <p class="font-bold text-xl">Total Earning:</p>
-                                            <div class=" font-medium text-xl text-green-600">$5000</div>
+                                            <div class=" font-medium text-xl text-green-600">$${this._data.totalProfit}</div>
                                     </div>
                                     <!-- <ul>
                                         <li>

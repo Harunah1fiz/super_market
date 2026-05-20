@@ -28,10 +28,10 @@ class InventoryProjectionView {
       };
     }
     return {
-      cost: Number(this._inputs.cost.value) ?? 0,
-      caseCost: Number(this._inputs.caseCost.value) ?? 0,
-      caseCount: Number(this._inputs.caseCount.value) ?? 0,
-      damagedPieces: Number(this._inputs.damagedPieces.value) ?? 0,
+      cost: Number(this._inputs.cost.value),
+      caseCost: Number(this._inputs.caseCost.value),
+      caseCount: Number(this._inputs.caseCount.value),
+      damagedPieces: Number(this._inputs.damagedPieces.value),
       packSize: Number(this._inputs.packSize.value) ?? undefined,
       sellingPrice: Number(this._cost.value) ?? undefined,
     };
@@ -55,6 +55,18 @@ class InventoryProjectionView {
       Object.values(this._inputs).forEach((v) => (v.value = ""));
     });
   }
+
+  runInitialCalculation(handler) {
+  const data = this._getInventoryData();
+
+  if (!this._isComplete(data)) return;
+
+  this._inputs.damagedMaster.required = false;
+  this._inputs.damagedMaster.value = data.damagedPieces;
+
+  handler(data);
+}
+
 
   addHandlerInputChange(handler) {
     console.log(this._parentElement);

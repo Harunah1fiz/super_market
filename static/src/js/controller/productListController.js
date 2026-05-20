@@ -6,7 +6,7 @@ import searchView from "../views/searchView.js"
 
 
 const  ControlSimpleProduct =async function(id){
-    product_listView.renderSpinner()
+    product_listView.renderSpinner("lg")
     try{
     await model.getProduct(id)
     const product = model.state.product
@@ -19,8 +19,16 @@ const  ControlSimpleProduct =async function(id){
 
 }
 
+const ControlSaveChanges = function(status){
+
+    console.log(status);
+    console.log(model.state.product);
+    model.activateDeactivateProduct(model.state.product.id, status)
+}
+
 
 function init(){
     product_listView.addHandlerMoreDetail(ControlSimpleProduct)
+    product_listView.addHandlerSaveChanges(ControlSaveChanges)
 }
 init()

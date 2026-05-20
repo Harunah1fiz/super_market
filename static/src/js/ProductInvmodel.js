@@ -8,6 +8,9 @@ export const state = {
         page: 1,
         resultsPerPage: 10,
     },
+    productInfo: {
+        
+    },
     is_pack: false,
     productImage :{
         file: '',
@@ -157,13 +160,24 @@ export const removeProductImage = function(){
 
 }
 
-const result = calculateInventoryProjection({
-    caseCost: 25000,
-    caseCount: 4,
-    packSize: 24,
-    sellingPrice: 1500,
-    damagedPieces: 3,
-});
 
+export const addQuantity = async function({quantity, lowInventory, id}){
 
-console.log(result);
+    try{
+    const res = await fetch(`/product/products/${id}/add-stock`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ quantity, lowInventory }),
+    });
+    const data = await res.json();
+    state.productInfo = data.data;
+    console.log(state.productInfo);
+    console.log(data);
+    }
+    catch(error){
+        console.error('Error adding quantity:', error);
+    }
+
+}

@@ -1,27 +1,45 @@
 {% extends 'partials/base.html' %}
 {% load static %}
+{% load widget_tweaks %}
 {% block title %} Categories {% endblock %}
     <!-- <script type="module" src="src/js/controller/salesController.js"></script> -->
 {% block styles %}
     <link rel="stylesheet" href="{% static '/src/css/page/addProduct.css' %}">
+
 {% endblock%}
 {% block pageName %} Category List {%endblock%}
+
+{% block scripts %}
+    <script type="module" src="{% static '/src/js/controller/categoryListController.js' %}"></script>
+{% endblock %}
 {% block content %}
     <section class="content px-5 py-10 overflow-y-scroll box-border h-9/10 mb-10">
-                    <section  class="tableContainer categoriesContainer rounded-lg shadow-md/50 shadow-gray-400  py-3 bg-white ">
+                    <section  class="tableContainer categoriesContainer rounded-lg shadow-md/50 shadow-gray-400  py-3 bg-white categories">
                     <header class="flex justify-between px-6 items-center">
-                    <div>
-                    <label class="block text-sm font-medium mb-1">Search Product</label>
+                    <form method="GET" >
+                        <label class="block text-sm font-medium mb-1">Search Product</label>
+                    <div class="flex gap-2">
                     <div class="inputText flex items-center  rounded-md p-2.5 w-80">
                     <i data-lucide="search" class="w-5 h-5 text-gray-500"></i>
                     <input 
                     type="text"
-                    placeholder="Search product category "
+                    placeholder="Search product category"
+                    name='q'
                     class="flex-1 ml-3 outline-none border-none focus:ring-0">
                     </div>
+                        <!-- Button -->
+                        <button 
+                            type="submit" 
+                            class="neo-btn success applyFilter">
+                            Apply
+                        </button>
                     </div>
+                
+                    </form>
+                    
+                    
 
-                    <button class="neo-add addCategory flex px-4 py-2 rounded-md gap-1.5 text-white items-center mt-4 shrink font-bold" data-modal="add-category">
+                    <button class="neo-add addCategory flex px-4 py-2 rounded-md gap-1.5 text-white items-center mt-4 shrink font-bold">
                     <i data-lucide="plus" class="w-5 h-5 "></i>
                     <span>Add category</span>
                     </button>
@@ -37,6 +55,7 @@
                                 </tr>
                             </thead>
                             <tbody class="attribute">
+                                {% for category in page_obj %}
                                 <tr class="hover:bg-gray-50 ">
                                     <td class=" py-2 border-b border-gray-200">
                                         <div class="avater-wrapper flex items-center gap-2">
@@ -44,14 +63,14 @@
                                                 <img src="./assets/images/product-23.png" alt="" srcset="" class="w-13 h-13">
                                             </div>
                                             <div class="text-left">
-                                                <p class="font-medium ">Groceries</p>
-                                                <p class="text-sm text-gray-500">Choose from wide range of beauty & personal care from popular brands</p>
+                                                <p class="font-medium ">{{ category.name }}</p>
+                                                <p class="text-sm text-gray-500">{% if category.description %}{{ category.description }}{%else%}No description available.{% endif %}</p>
                                             </div>
 
                                         </div>
                                     </td>
                                     <td class="px-4 border-b  border-gray-200 text-center action">
-                                        <button class="button add edit">
+                                        <button class="button add edit" data-id="{{ category.id }}">
                                             <div class="button-outer">
                                                 <div class="button-inner">
                                                 <i data-lucide="square-pen" class="w-5 h-5"></i>
@@ -68,126 +87,18 @@
                                         </button>
                                         
                                     </td>
-                                    <td class="px-4 py-3 border-b border-gray-200 text-right text-lg font-bold">1999</td>
-                                    <td class="px-4 py-3 border-b border-gray-200 text-right text-lg font-bold">N309</td>
+                                    <td class="px-4 py-3 border-b border-gray-200 text-right text-lg font-bold">{{ category.product_count }}</td>
+                                    <td class="px-4 py-3 border-b border-gray-200 text-right text-lg font-bold">N{{ category.total_profit|floatformat:2 }}</td>
                                     
                                 </tr>
-                                <tr class="hover:bg-gray-50 ">
-                                    <td class=" py-2 border-b border-gray-200">
-                                        <div class="avater-wrapper flex items-center gap-2">
-                                            <div class="avater bg-white rounded-md w-13 h-13 flex items-center justify-center mr font-semibold grow-0 shrink-0">
-                                                <img src="./assets/images/product-23.png" alt="" srcset="" class="w-13 h-13">
-                                            </div>
-                                            <div class="text-left">
-                                                <p class="font-medium ">Groceries</p>
-                                                <p class="text-sm text-gray-500">Choose from wide range of beauty & personal care from popular brands</p>
-                                            </div>
-
-                                        </div>
-                                    </td>
-                                    <td class="px-4 border-b  border-gray-200 text-center action">
-                                        <button class="button add edit">
-                                            <div class="button-outer">
-                                                <div class="button-inner">
-                                                <i data-lucide="square-pen" class="w-5 h-5"></i>
-                                                
-                                                </div>
-                                            </div>
-                                        </button>
-                                        <button class="button add negative trash">
-                                            <div class="button-outer">
-                                                <div class="button-inner">
-                                                <i data-lucide="trash" class="w-5 h-5"></i>
-                                                </div>
-                                            </div>
-                                        </button>
-                                        
-                                    </td>
-                                    <td class="px-4 py-3 border-b border-gray-200 text-right text-lg font-bold">1999</td>
-                                    <td class="px-4 py-3 border-b border-gray-200 text-right text-lg font-bold">N309</td>
-                                    
-                                </tr>
-                                <tr class="hover:bg-gray-50 ">
-                                    <td class=" py-2 border-b border-gray-200">
-                                        <div class="avater-wrapper flex items-center gap-2">
-                                            <div class="avater bg-white rounded-md w-13 h-13 flex items-center justify-center mr font-semibold grow-0 shrink-0">
-                                                <img src="./assets/images/product-23.png" alt="" srcset="" class="w-13 h-13">
-                                            </div>
-                                            <div class="text-left">
-                                                <p class="font-medium ">Groceries</p>
-                                                <p class="text-sm text-gray-500">Choose from wide range of beauty & personal care from popular brands</p>
-                                            </div>
-
-                                        </div>
-                                    </td>
-                                    <td class="px-4 border-b  border-gray-200 text-center action">
-                                        <button class="button add edit">
-                                            <div class="button-outer">
-                                                <div class="button-inner">
-                                                <i data-lucide="square-pen" class="w-5 h-5"></i>
-                                                
-                                                </div>
-                                            </div>
-                                        </button>
-                                        <button class="button add negative trash">
-                                            <div class="button-outer">
-                                                <div class="button-inner">
-                                                <i data-lucide="trash" class="w-5 h-5"></i>
-                                                </div>
-                                            </div>
-                                        </button>
-                                        
-                                    </td>
-                                    <td class="px-4 py-3 border-b border-gray-200 text-right text-lg font-bold">1999</td>
-                                    <td class="px-4 py-3 border-b border-gray-200 text-right text-lg font-bold">N309</td>
-                                    
-                                </tr>
-                                <tr class="hover:bg-gray-50 ">
-                                    <td class=" py-2 border-b border-gray-200">
-                                        <div class="avater-wrapper flex items-center gap-2">
-                                            <div class="avater bg-white rounded-md w-13 h-13 flex items-center justify-center mr font-semibold grow-0 shrink-0">
-                                                <img src="./assets/images/product-23.png" alt="" srcset="" class="w-13 h-13">
-                                            </div>
-                                            <div class="text-left">
-                                                <p class="font-medium ">Groceries</p>
-                                                <p class="text-sm text-gray-500">Choose from wide range of beauty & personal care from popular brands</p>
-                                            </div>
-
-                                        </div>
-                                    </td>
-                                    <td class="px-4 border-b  border-gray-200 text-center action">
-                                        <button class="button add edit">
-                                            <div class="button-outer">
-                                                <div class="button-inner">
-                                                <i data-lucide="square-pen" class="w-5 h-5"></i>
-                                                
-                                                </div>
-                                            </div>
-                                        </button>
-                                        <button class="button add negative trash">
-                                            <div class="button-outer">
-                                                <div class="button-inner">
-                                                <i data-lucide="trash" class="w-5 h-5"></i>
-                                                </div>
-                                            </div>
-                                        </button>
-                                        
-                                    </td>
-                                    <td class="px-4 py-3 border-b border-gray-200 text-right text-lg font-bold">1999</td>
-                                    <td class="px-4 py-3 border-b border-gray-200 text-right text-lg font-bold">N309</td>
-                                    
-                                </tr>
+                                {% endfor %}
                                 
                                 
                                 <!-- More rows as needed -->
                             </tbody>
                         </table>
                         <section class="px-4 py-4">
-                            <div class="pagination flex justify-end items-center gap-3 mt-4">
-                                <button class="px-2 py-1 rounded-md   text-white items-center shrink"><i data-lucide="chevron-left "></i></button>
-                                <span class="text-gray-600">Page 1 of 10</span>
-                                <button class="px-2 py-1   text-white items-center"><i data-lucide="chevron-right"></i></button>
-                            </div>
+                            {% include 'partials/pagination.html' %}
 
 
                         </section>
@@ -199,34 +110,28 @@
                 </section>
                 <!-- modaal -->
                 <div class="modal-overlay hidden"></div>
-                            <div class="modal rounded-lg shadow-lg p-6 bg-white w-96 hidden .animate-fadeInUp delay-200" data-modal="add-category">
+                            <div class="modal rounded-lg shadow-lg p-6 hidden bg-white w-96 .animate-fadeInUp delay-200 modal-detail" data-modal="add-category">
                                 <div class="model-header">
                                 <h2 class="text-xl font-semibold mb-4">Add New Category</h2>
                                 <button class="close close-modal"><i data-lucide="x"></i></button>
                                 </div>
-                                <div class="model-body">
-                                <form>
-                                    <div class="mb-4">
-                                        <label for="category-name" class="block text-sm font-medium mb-1">Category Name</label>
-                                        <input type="text" id="category-name" class="inputText w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
-                                    </div>
-                                    <div class="mb-4">
-                                        <label for="image" class="block text-sm font-medium mb-1">Category Image</label>
-                                        <input type="file" id="image" class="inputText w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
-
-                                    </div>
-                                    <div class="mb-4">
+                                <div class="model-body product-detail">
+                                <form method="POST" enctype="multipart/form-data">
+                                    {% csrf_token%}
+                                    {% include 'partials/form_field.html' with field=category_form.name attrs='id:category-name' placeholder='placeholder:Enter Name of category' %}
+                                    {% include 'partials/form_field.html' with field=category_form.category_image attrs='id:image' placeholder='placeholder:choose a file' %}
+                                    <div>
                                         <label for="description" class="block text-sm font-medium mb-1">Description</label>
-                                        <textarea id="description" class="inputText w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" required></textarea>
+                                        {{ category_form.description|add_class:"w-full border border-gray-300 rounded-md px-3 py-2"|attr:"id:description"|attr:"rows:4"|attr:"cols:50" }}
                                     </div>
                                     <div class="flex justify-end gap-3">
-                                        <button type="button" class="neo-btn neutral modal-close px-4 py-2 rounded-md bg-gray-300 hover:bg-gray-400 text-gray-800">Cancel</button>
+                                        <button type="button" class="neo-btn neutral modal-close px-4 py-2 rounded-md bg-gray-300 hover:bg-gray-400 text-gray-800 close-modal">Cancel</button>
                                         <button type="submit" class="neo-btn success px-4 py-2 rounded-md bg-indigo-500 hover:bg-indigo-600 text-white">Add Category</button>
                                     </div>
                                 </form>
                                 </div>
                             </div>
-                            <div class="modal content .animate-fadeInUp delay-200" data-modal="edit-product">
+                            <div class="modal content .animate-fadeInUp delay-200 hidden" data-modal="category-quick-view">
                                 <div class="model-header  ">
                                 <h2 class="text-xl font-semibold">Detail of Smart Phone</h2>
                                     <button class="close close-modal"><i data-lucide="x" class="w-5 h-5"></i></button>

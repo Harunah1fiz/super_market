@@ -59,95 +59,92 @@
                     </section>
                     <section class="tableContainer product_container rounded-lg shadow-md/50 shadow-gray-400  py-3 ">
                     <section class="filter px-6 py-6 border-b border-gray-300 mb-5">
-                        <h1 class="text-2xl mb-5">Filter</h1>
-                        <!-- <form action="" class="flex gap-2.5">
-                            <div class="w-1/2">
-                                <label for="category" class="block text-sm font-medium mb-1">Category</label>
-                                <select id="category" name="category" class="inputText w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
-                                    <option value="">Select Category</option>
-                                    <option value="electronics">Electronics</option>
-                                    <option value="clothing">Clothing</option>
-                                    <option value="groceries">Groceries</option>
-                                    <option value="furniture">Furniture</option>
-                                </select>
-                            </div>
-                            <div class="w-1/2">
-                                <label for="category" class="block text-sm font-medium mb-1">Status</label>
-                                <select id="category" name="category" class="inputText w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
-                                    <option value="">Stock</option>
-                                    <option value="Instock">In Stock</option>
-                                    <option value="OutofStock">Out of stock</option>
-                                    
-                                </select>
-                            </div>
-                        </form> -->
-                        <form method="GET" class="flex gap-2.5">
 
-<div class="w-1/2">
-<label class="block text-sm font-medium mb-1">Category</label>
+                    <button class="neo-add addCategory flex px-4 py-2 rounded-md gap-1.5 text-white items-center mb-4 shrink float-right" data-modal="add-category">
+                    <i data-lucide="plus" class="w-5 h-5 "></i>
+                    <span>Add item</span>
+                    </button>
+<form method="GET">
 
-<select name="category" class="inputText w-full border border-gray-300 rounded-md px-3 py-2">
+    <!-- Category -->
+    <div class="flex w-full">
+    <div class="w-1/2 border-r border-gray-300 px-4 py-4">
+        <label>Category</label>
+        <select name="category" class="inputText w-full border border-gray-300 rounded-md px-3 py-2">
+            <option value="">All</option>
+            {% for category in categories %}
+            <option value="{{ category.id }}"
+            {% if request.GET.category == category.id|stringformat:"s" %}selected{% endif %}>
+            {{ category.name }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
 
-<option value="">All Categories</option>
+    <!-- Status -->
+    <div class="w-1/2 px-4 py-4">
+        <label>Status</label>
+        <select name="status" class="inputText w-full border border-gray-300 rounded-md px-3 py-2">
+            <option value="">All</option>
+            <option value="active" {% if request.GET.status == "active" %}selected{% endif %}>Active</option>
+            <option value="inactive" {% if request.GET.status == "inactive" %}selected{% endif %}>Inactive</option>
+        </select>
+    </div>
+</div>
+    <!-- Search -->
+ <div class="w-full flex items-end justify-between px-4 py-4 gap-4">
 
-{% for category in categories %}
-<option value="{{ category.id }}"
-{% if request.GET.category == category.id|stringformat:"s" %}selected{% endif %}
->
-{{ category.name }}
-</option>
+    <!-- Search -->
+    <div class="flex-1">
+        <label class="block mb-1">Search</label>
+        <div class="inputText flex items-center rounded-md p-2.5 w-120">
+            <i data-lucide="search" class="w-5 h-5 text-gray-500"></i>
+            <input 
+                type="text"
+                placeholder="Search product..."
+                name="q"
+                class="flex-1 ml-3 outline-none border-none focus:ring-0">
+        </div>
+    </div>
 
-{% endfor %}
+    <!-- Button -->
+<button 
+    type="submit" 
+    class="neo-btn success applyFilter">
+    Apply
+</button>
 
-</select>
+
 </div>
 
-<div class="w-1/2">
 
-<label class="block text-sm font-medium mb-1">Status</label>
-
-<select name="status" class="inputText w-full border border-gray-300 rounded-md px-3 py-2">
-
-<option value="">All</option>
-<option value="active" {% if request.GET.status == "active" %}selected{% endif %}>Active</option>
-<option value="inactive" {% if request.GET.status == "inactive" %}selected{% endif %}>Inactive</option>
-
-</select>
-
-</div>
-
-<button type="submit" class="neo-btn success px-4 py-2 mt-6 w-12">Filter</button>
 
 </form>
 
 
                     </section>
-                    <header class="flex justify-between px-6 items-center">
-                    <div>
-                    <label class="block text-sm font-medium mb-1">Search Product</label>
-                    <div class=" inputText flex items-center  rounded-md p-2.5 w-80">
-                    <i data-lucide="search" class="w-5 h-5 text-gray-500"></i>
-                    <input 
-                    type="text"
-                    placeholder="Search product category "
-                    class="flex-1 ml-3 outline-none border-none focus:ring-0">
-                    </div>
-                    </div>
 
-                    <button class="neo-add addCategory flex px-4 py-2 rounded-md gap-1.5 text-white items-center mt-4 shrink " data-modal="add-category">
-                    <i data-lucide="plus" class="w-5 h-5 "></i>
-                    <span>Add item</span>
-                    </button>
+
                     </header>
+                    <div class="filter-container p-1 text-xs font-medium neu-inset w-fit float-right mb-4 mr-0 ">
+                        <button class="filter-btn active">all</button>
+                        <button class="filter-btn">out</button>
+                        <button class="filter-btn">critical</button>
+                        <button class="filter-btn">low</button>
+                        <button class="filter-btn">healthy</button>
+                    </div>
                     <section class="table product__list mt-6">
                         <table class="product_table w-full table-auto border-collapse ">
                             <thead class="fields">
                                 <tr class="text-xm font-medium">
-                                    <th class=" w-120"><div><p>Product</p><div class="absolute right-2""><i data-lucide="chevron-up"></i><i data-lucide="chevron-down"></i></div></div></th>
+                                    <th class="border"><div><p>Product</p><div class="absolute right-2""><i data-lucide="chevron-up"></i><i data-lucide="chevron-down"></i></div></div></th>
                                     <th class=""><p>Action</p></th>
-                                    <th class=""><div><p>Category</p><div class="absolute right-2"><i data-lucide="chevron-up"></i><i data-lucide="chevron-down"></i></div></div></th>
                                     <th class=""><p>Stock</p></th>
+                                    <th>On hand</th>
+                                    <th>ReOrder at</th>
+                                    <th>Turnover<br>(30d)</th>
                                     <th class=""><div><p>Total Earning</p><div class="absolute right-2""><i data-lucide="chevron-up"></i><i data-lucide="chevron-down"></i></div></div></th>
+                                    <th>Status</th>
                                 </tr>
                             </thead>
                             <tbody class="attribute">
@@ -159,8 +156,8 @@
                                                 <img src="{{ product.image.url }}" alt="" srcset="" class="w-12 h-12">
                                             </div>
                                             <div class="text-left">
-                                                <p class="font-medium ">{{ product.name }}</p>
-                                                <p class="text-sm text-gray-500">{{ product.description|truncatewords:8 }}</p>
+                                                <p class="font-medium capitalize ">{{ product.name }}</p>
+                                                <p class="font-mono text-xs muted-foreground">· {{ product.category.name }}</p>
                                             </div>
 
                                         </div>
@@ -183,7 +180,6 @@
                                         </button>
                                         
                                     </td>
-                                    <td class="px-4 py-3 border-b border-gray-200 text-right">{{ product.category.name }}</td>
                                     <td class="px-4 border-b border-gray-200 text-center">
                                         <div class="relative w-11 h-5 inline-block">
                                             <input type="checkbox" {% if product.is_active %}checked{%endif%} name="" id="switch-component-1" class="peer appearance-none w-10 h-5 border border-gray-400/50 rounded-full  inset-shadow-sm inset-shadow-gray-500/50  transition-colors duration-200 checked:bg-indigo-500">
@@ -191,8 +187,31 @@
                                             
                                         </div>
                                     </td>
-                                    <td class="px-4 py-3 border-b border-gray-200 text-right text-lg font-bold">₦{{ product.total_earning|floatformat:2 }}</td>
-                                    
+                                    <td class="px-4 py-3 border-gray-200 border ">
+                                        <div class="stock-wrapper ">
+                                            <div class="stock-bar">
+                                                <div class="stock-fill {{product.stock_status}}" style="width: {{product.stock_fill}}%;"></div>
+                                            </div>
+
+                                            <span class="stock-count">{{ product.inventory.quantity }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-4 py-3 border-b border-gray-200 text-center text-sm ">{{ product.inventory.low_stock_threshold }}</td>
+                                    <td class="px-4 py-3 border-b border-gray-200 text-center text-sm">{{ product.turnover_rate|floatformat:2 }}</td>
+                                    <td class="px-4 py-3 border-b border-gray-200 text-right text-lg font-bold">₦{{ product.total_profit|floatformat:2 }}</td>
+                                    <td class="">
+                                        <div class="flex justify-center items-center">
+                                            <span class="neu-pill status-badge status-{{product.stock_status}} font-bold">
+                                                <span class="status-dot"></span>
+
+                                                {% if product.stock_status == 'out' %}
+                                                    Out Of stock
+                                                {% else %}
+                                                    {{ product.stock_status }}
+                                                {% endif %}
+                                            </span>
+                                        </div>
+                                    </td>
                                 </tr>
                                 {% endfor %}
                                 <!-- <tr class="hover:bg-gray-50">

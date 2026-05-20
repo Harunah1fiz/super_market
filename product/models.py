@@ -1,8 +1,15 @@
 from django.db import models
 from django.utils.text import slugify
+from django.db.models import Sum, F, Count,ExpressionWrapper, DecimalField
+from django.db.models.functions import Coalesce
+from decimal import Decimal
 # Create your models here.
 class Category(models.Model):
     name = models.CharField(max_length=100, unique= True)
+    description = models.TextField(blank=True)
+    category_image = models.ImageField(upload_to="categories/", blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    
 
     def __str__(self):
         return self.name
@@ -22,6 +29,12 @@ class Product(models.Model):
     def __str__(self):
         return self.name
     
+    def get_total_profit(self):
+        total_earning = self.sale_items.aggregate(total=Coalesce(Sum('itemTotal'), Decimal('0.00')))['total']
+        total_quantity_sold = self.sale_items.aggregate(total=Coalesce(Sum('quantity'), 0))['total']
+        total_cost = total_quantity_sold * self.pricing.cost
+        return total_earning - total_cost
+
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.name)
@@ -78,3 +91,11 @@ class ProductAttribute(models.Model):
 
 
 # Product List
+
+
+# movement
+class StockMovement(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='stock_movements')
+    quantity_change = models.IntegerField()
+    movement_type = models.CharField(max_length=50)
+    timestamp = models.DateTimeField(auto_now_add=True)

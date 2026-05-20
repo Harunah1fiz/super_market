@@ -1,5 +1,5 @@
 from django import forms
-from .models import Product,Inventory,Pricing,ProductAttribute
+from .models import Product,Inventory,Pricing,ProductAttribute,Category
 
 class ProductForm(forms.ModelForm):
     class Meta:
@@ -34,3 +34,9 @@ class ProductAttributeForm(forms.ModelForm):
         widgets = {
             'expiry_date': forms.DateInput(attrs={'type': 'date'})
         }
+
+
+class categoryForm(forms.ModelForm):
+    class Meta:
+        model = Category
+        fields = ["name", "description", "category_image"]

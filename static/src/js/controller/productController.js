@@ -50,6 +50,11 @@ const controlBussinessProjection = function (data) {
     InventorySettingView.renderResult(projection);
 };
 
+window.addEventListener('DOMContentLoaded', function () {
+    const data = InventorySettingView.getInputData();
+    controlBussinessProjection(data);
+});
+
 const packController = function(isPack){
     model.setPackState(isPack);
 }
@@ -64,6 +69,10 @@ const removeProductImage = function(){
     productImageView.resetImageHolder();
     // console.log(model.state.productImage);
 }
+const controlAddtoStock = async function(data){
+    await model.addQuantity(data);
+    ProductState._renderUpdateStock(model.state.productInfo);
+}
 
 
 const controlExpiration = function(){
@@ -76,10 +85,12 @@ const init = function(){
     ProductState.addHandlerTab()
     ProductState.addHandlerExpiredCheck()
     InventorySettingView.addHandlerInputChange(controlBussinessProjection)
+    InventorySettingView.runInitialCalculation(controlBussinessProjection);
     InventorySettingView.addHandlerPackToggle(packController);
     productImageView.addHandlerUploadImage(uploadProductImage);
     productImageView.addHandlerRemoveImage(removeProductImage)
     productSearchView.addHandlerSearch(controlSearchDebouncing)
+    ProductState.addHandlerAddStock(controlAddtoStock);
 
 }
 init()
