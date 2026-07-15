@@ -161,7 +161,7 @@ export const removeProductImage = function(){
 }
 
 
-export const addQuantity = async function({quantity, lowInventory, id}){
+export const addQuantity = async function({quantity, lowInventory,expiry_date, id}){
 
     try{
     const res = await fetch(`/product/products/${id}/add-stock`, {
@@ -169,10 +169,11 @@ export const addQuantity = async function({quantity, lowInventory, id}){
         headers: {
             'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ quantity, lowInventory }),
+        body: JSON.stringify({ quantity, lowInventory, expiry_date }),
     });
     const data = await res.json();
     state.productInfo = data.data;
+    state.message = data.message;
     console.log(state.productInfo);
     console.log(data);
     }

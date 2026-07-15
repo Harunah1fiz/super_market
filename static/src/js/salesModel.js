@@ -1,297 +1,25 @@
-// import { Products } from "./helper.js"
-// import { getProducts, saveProducts } from "./utils/db.js";
-// import totalView from "./views/totalView.js";
-// export const state = {
-//     products:[],
-//     cart: [],
-//     search: {
-//         query: '',
-//         results: [],
-//     },
-//     categories: ['all'],
-//     Transaction: {
-//         total: 0,
-//         received: 0,
-//     },
-// }
-// const CreateProductObject = function(data){
-//     const product = data
-//     return {
-//         id: product.id,
-//         barcode: product.barcode,
-//         name: product.name,
-//         imageUrl: product.image,
-//         caseCount: product.caseCount,
-//         casePrice: product.casePrice,
-//         price: product.price,
-//         packSize: product.packSize,
-//         isPack: product.isPack
-
-//     }
-// }
-// let fuse;
-// export const loadProducts = async function(){
-//     try{
-//         const res = await fetch(`/product/api/products/active`)
-//         const data = await res.json()
-
-//         state.products = CreateProductObject(data);
-
-//         // indexdb Product
-//         saveProducts(data)
-//         fuse = new Fuse(state.products, {
-//             keys: [
-//                 { name: "name", weight: 0.7 },
-//                 { name: "barcode", weight: 0.3 }
-//             ],
-//             threshold: 0.25
-//         });
-//         barcodeMap.clear();
-//         state.products.forEach(product => {
-//             barcodeMap.set(product.barcode, product);
-//         });
-//         localStorage.setItem(
-//             'products',
-//             JSON.stringify(data)
-//         )
-        
-//     }catch(err){
-//         const cached = localStorage.getItem('products')
-//         state.products = await getProducts();
-//         if(cached){
-//             state.products = JSON.parse(cached)
-//             fuse = new Fuse(state.products, {
-//                 keys: ["name", "barcode"],
-//                 threshold: 0.3
-//             });
-
-//         }else{
-            
-//             console.error('No product available offline')
-//             throw err
-//         }
-
-//     }
-// }
-
-// export const cancelTransaction = function(){
-//     // Placeholder for canceling a transaction
-//     console.log('Transaction canceled');
-//     // After canceling, clear the cart and reset transaction
-
-//     state.search.products.forEach(product => {
-//         const cartItem = state.cart.find(item => item.id === product.id);
-//         if (cartItem) {
-//             product.stock += cartItem.qty;
-//         }
-//     });
-//     state.cart = []
-//     state.Transaction = {
-//         total: 0,
-//         received: 0,
-//     }
-
-    
-    
-// }
-// export const holdTransaction = function(){
-//     // Placeholder for holding a transaction
-//     console.log('Transaction held:', state.cart, state.Transaction);
-
-// }
-// export const checkoutTransaction = function(){
-//     // Placeholder for checking out a transaction
-//     console.log('Transaction checked out:', state.cart, state.Transaction);
-//     // After checkout, clear the cart and reset transaction
-//     state.cart = []
-//     state.Transaction = {
-//         total: 0,
-//         received: 0,
-//     }
-
-// }
-
-// export const loadSearchProducts = function(query){
-//     try{
-        
-//         state.search.query = query;
-        
-//         const barcodeProduct = barcodeMap.get(query)
-
-//         if(barcodeProduct){
-//             state.search.results = [barcodeProduct]
-//             return
-//         }
-//         const results = fuse.search(query) || []
-        
-//         state.search.results = results.map(result => result.item)
-//         .slice(0,10)
-//         console.log(results);
-//         if(state.search.results.length === 0){
-//             throw new Error('item not found')
-//         }
-//     }
-//     catch(err){
-//         const cached = localStorage.getItem('products')
-
-//         if(cached){
-//             state.products = JSON.parse(cached)
-
-
-//         }else{
-            
-//             console.error('No product available offline')
-//             throw err
-//         }
-//     }
-// }
-
-
-// export const loadCategories = function(){
-//     try{
-//         const categories = ['All',
-//             ...new Set(Products.map(item => item.category))
-//         ]
-//         return categories
-//     }
-//     catch{
-//         console.error(err);
-//     }
-// }
-
-// export const addTocart = function(barcode){
-//     try{
-//         const {results} = state.search
-//         const product = results.find(item=> item.barcode == barcode)
-
-//         if (product.stock === 0) return;
-
-//         const existingItem = state.cart.find(item => item.barcode === barcode)
-        
-//         if(existingItem){
-//             existingItem.qty++;
-//             existingItem.total = existingItem.price * existingItem.qty
-//         }
-//         else{
-//             state.cart.unshift({
-//                 id: product.id,
-//                 barcode: product.barcode,
-//                 name: product.name,
-//                 price: product.price,
-//                 qty: 1,
-//                 total: product.price
-//             })
-//         }
-        
-//         product.stock--
-
-//         calcCartTotal();
-
-
-//     }
-//     catch(err){
-
-//     }
-// }
-
-// export const increaseQty = function(id){
-
-//     const item = state.cart.find(product => product.id == id)
-//     if(!item) return
-
-//     const product = state.search.products.find(
-//         p => p.id === item.id
-//     );
-
-//     if(product.stock === 0)  throw new Error('item is out of stock')
-    
-//     item.qty++
-//     item.total = item.price * item.qty
-
-//     product.stock--
-
-//     calcCartTotal()
-// }
-// export const decreaseQty = function(id){
-//     const item = state.cart.find(product => product.id == id)
-//     if(!item) return
-
-//     const product = state.search.products.find(
-//         p => p.id === item.id
-//     )
-
-//     product.stock++
-//     if(item.qty === 1) {
-//         state.cart = state.cart.filter(p => p.id !== id)
-//     }
-//     else{
-//         item.qty--;
-//         item.total = item.price * item.qty;
-//     }
-
-//     calcCartTotal();
-
-// }
-
-
-// export const removeItem = function(id){
-//     const index = state.cart.findIndex(item => item.id == id)
-    
-//     const product = state.search.products.find(
-//         p=> p.id === id
-//     )
-
-//     if(product){
-//         product.stock += state.cart[index].qty
-//     }
-
-//     state.cart.splice(
-//         index,1
-//     )
-//     console.log(state.cart);
-//     calcCartTotal()
-// }
-// export const transaction = function(input){
-//     state.Transaction.received = input
-
-
-// }
-// // helper
-// const calcCartTotal = function () {
-//     state.Transaction.total = state.cart.reduce(
-//         (sum, item) => sum + item.price * item.qty,
-//         0
-//     );
-// };
 
 // ─── Sales Model ──────────────────────────────────────────────────────────────
 // MVC Model layer — holds all application state and business logic.
 // No DOM access here. All functions are pure data operations.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { getCSRFToken } from './helper.js';
-import {
-    saveProducts,
-    getProducts,
-    saveOfflineSale,
-    getOfflineSales,
-    clearOfflineSales,
-} from './utils/db.js';
-import { storage } from './utils/storage.js';
+import { OfflineSale, storage } from "./utils/storage.js";
+import { generateTransactionId, getDeviceId, calculatePackPrice } from "./helper.js";
 
 // ── Application State ─────────────────────────────────────────────────────────
 export const state = {
-    products: [],           // full product catalogue
-    cart: [],               // items currently in the basket
-    search: {
-        query: '',
-        results: [],        // products shown in the search panel
-    },
-    Transaction: {
-        total: 0,
-        received: 0,
-        method: 'cash',
-    },
+  products: [], // full product catalogue
+  cart: [], // items currently in the basket
+  search: {
+    query: "",
+    results: [], // products shown in the search panel
+  },
+  Transaction: {
+    total: 0,
+    received: 0,
+    method: "cash",
+  },
 };
 
 // ── Internal helpers (not exported) ──────────────────────────────────────────
@@ -303,45 +31,45 @@ const barcodeMap = new Map();
 
 // Map a single raw API object to the shape the UI expects
 const createProductObject = function (product) {
-    return {
-        id:        product.id,
-        slug:      product.slug,
-        barcode:   product.barcode,
-        name:      product.name,
-        image:     product.image,        // API field is "image"
-        caseCount: product.caseCount,
-        casePrice: product.casePrice,
-        price:     product.price,
-        packSize:  product.packSize,
-        isPack:    product.isPack,
-        // stock is not provided by the API — default to a high number
-        // so stock checks don't block sales; adjust when your API includes it
-        stock:     product.stock ?? 9999,
-    };
+  return {
+    id: product.id,
+    slug: product.slug,
+    barcode: product.barcode,
+    name: product.name,
+    image: product.image, // API field is "image"
+    caseCount: product.caseCount,
+    casePrice: product.casePrice,
+    price: product.price,
+    packSize: product.packSize,
+    isPack: product.isPack,
+    // stock is not provided by the API — default to a high number
+    // so stock checks don't block sales; adjust when your API includes it
+    stock: product.stock ?? 9999,
+  };
 };
 
 // Re-calculate the basket total and update state
 const calcCartTotal = function () {
-    state.Transaction.total = state.cart.reduce(
-        (sum, item) => sum + item.price * item.qty,
-        0
-    );
+  state.Transaction.total = state.cart.reduce(
+    (sum, item) => sum + item.price * item.qty,
+    0,
+  );
 };
 
 // Initialise Fuse + barcodeMap from whatever is in state.products
 const buildSearchIndex = function () {
-    fuse = new Fuse(state.products, {
-        keys: [
-            { name: 'name',    weight: 0.7 },
-            { name: 'barcode', weight: 0.3 },
-        ],
-        threshold: 0.25,
-    });
+  fuse = new Fuse(state.products, {
+    keys: [
+      { name: "name", weight: 0.5 },
+      { name: "barcode", weight: 0.8 },
+    ],
+    threshold: 0.25,
+  });
 
-    barcodeMap.clear();
-    state.products.forEach(product => {
-        barcodeMap.set(String(product.barcode), product);
-    });
+  barcodeMap.clear();
+  state.products.forEach((product) => {
+    barcodeMap.set(String(product.barcode), product);
+  });
 };
 
 // ── Products ──────────────────────────────────────────────────────────────────
@@ -354,8 +82,7 @@ const buildSearchIndex = function () {
 //         if (!res.ok) throw new Error(`Server responded ${res.status}`);
 
 //         const data = await res.json();
-        
-        
+
 //         // FIX: map over the array, not a single object
 //         state.products = data.map(createProductObject);
 
@@ -370,7 +97,7 @@ const buildSearchIndex = function () {
 //             console.warn('IndexedDB save failed:', err)
 //         );
 //         }
-        
+
 //         // Also keep localStorage as a secondary cache
 //         localStorage.setItem('products', JSON.stringify(data));
 
@@ -405,65 +132,62 @@ const buildSearchIndex = function () {
 //     }
 // };
 export const loadProducts = async function () {
-    try {
-        // 1. Load from IndexedDB FIRST
-        const cached = storage.getProducts();
-        console.log(cached);
-        if (cached.length > 0) {
-            state.products = cached.map(createProductObject);
-            buildSearchIndex();
+  try {
+    // 1. Load from IndexedDB FIRST
+    const cached = storage.getProducts();
+    console.log(cached);
+    if (cached.length > 0) {
+      state.products = cached.map(createProductObject);
+      buildSearchIndex();
 
-            // 2. Background sync (don’t await)
-            syncProducts();
+      // 2. Background sync (don’t await)
+      syncProducts();
 
-            return; // stop here — fast UI
-        }
-
-        // 3. No cache → fallback to network
-        await syncProducts();
-        console.log(state.products);
-
-    } catch (err) {
-        console.error('Failed to load products:', err.message);
-
-        // fallback to localStorage
-        const lsCache = storage.getProducts();
-        if (lsCache) {
-            state.products = lsCache.map(createProductObject);
-            buildSearchIndex();
-            return;
-        }
-
-        throw new Error('No products available.');
+      return; // stop here — fast UI
     }
+
+    // 3. No cache → fallback to network
+    await syncProducts();
+    console.log(state.products);
+  } catch (err) {
+    console.error("Failed to load products:", err.message);
+
+    // fallback to localStorage
+    const lsCache = storage.getProducts();
+    if (lsCache) {
+      state.products = lsCache.map(createProductObject);
+      buildSearchIndex();
+      return;
+    }
+
+    throw new Error("No products available.");
+  }
 };
 
-export const syncProducts = async function(){
-    try{
-        const res = await fetch('/product/api/products/active');
+export const syncProducts = async function () {
+  try {
+    const res = await fetch("/product/api/products/active");
 
-        if(!res.ok) throw new Error(`server responded ${res.status}`)
+    if (!res.ok) throw new Error(`server responded ${res.status}`);
 
-            const data = await res.json()
+    const data = await res.json();
 
-            const newProducts = data.map(createProductObject)
-            
-            if(isSameProducts(state.products, newProducts))return;
+    const newProducts = data.map(createProductObject);
 
-            //update state
-            state.products = newProducts;
-            buildSearchIndex();
+    if (isSameProducts(state.products, newProducts)) return;
 
-            //update IndexedDb 
-            storage.saveProducts(data)
-        
-        // localStorage.setItem('products', JSON.stringify(data))
-        
+    //update state
+    state.products = newProducts;
+    buildSearchIndex();
 
-    }catch(err){
-        console.warn('Background sync failed:', err.message);
-    }
-}
+    //update IndexedDb
+    storage.saveProducts(data);
+
+    // localStorage.setItem('products', JSON.stringify(data))
+  } catch (err) {
+    console.warn("Background sync failed:", err.message);
+  }
+};
 // const isSameProducts = function (OldProducts, newProducts){
 //     if(OldProducts.length !== newProducts.length) return false;
 
@@ -474,237 +198,385 @@ export const syncProducts = async function(){
 //     })
 // }
 const isSameProducts = function (oldProducts, newProducts) {
-    if (oldProducts.length !== newProducts.length) return false;
+  if (oldProducts.length !== newProducts.length) return false;
 
-    const oldMap = new Map(oldProducts.map(p => [p.id, p]));
+  const oldMap = new Map(oldProducts.map((p) => [p.id, p]));
 
-    return newProducts.every(newProd => {
-        const oldProd = oldMap.get(newProd.id);
-        if (!oldProd) return false;
+  return newProducts.every((newProd) => {
+    const oldProd = oldMap.get(newProd.id);
+    if (!oldProd) return false;
 
-        return (
-            oldProd.name === newProd.name &&
-            oldProd.price === newProd.price &&
-            oldProd.stock === newProd.stock &&
-            oldProd.is_active === newProd.is_active
-        );
-    });
+    return (
+      oldProd.name === newProd.name &&
+      oldProd.price === newProd.price &&
+      oldProd.stock === newProd.stock &&
+      oldProd.is_active === newProd.is_active
+    );
+  });
 };
 
 // ── Search ────────────────────────────────────────────────────────────────────
-
+export const AddBarcodeProductCart = function (barcode, qty) {
+  const barcodeHit = barcodeMap.get(String(barcode));
+  addTocart(barcode, qty);
+};
 export const loadSearchProducts = function (query) {
-    state.search.query = query;
+  state.search.query = query;
 
-    // Exact barcode match takes priority
-    const barcodeHit = barcodeMap.get(String(query));
+  // Exact barcode match takes priority
+  const barcodeHit = barcodeMap.get(String(query));
 
-    if (barcodeHit) {
-        state.search.results = [barcodeHit];
-        return;
-    }
-    let results = []
-    if (!fuse){
-        console.log(state.products);
-        const match = state.products.filter(product => product.name === query || product.barcode === query)
-        results = match
-    }
-    else{
-        results = fuse.search(query)
-    }
-    
-    state.search.results = results.map(r => r.item)
+  if (barcodeHit) {
+    console.log("this item used a scanner");
+    state.search.results = [barcodeHit];
+
+    return;
+  }
+  let results = [];
+  if (!fuse) {
+    console.log(state.products);
+    const match = state.products.filter(
+      (product) => product.name === query || product.barcode === query,
+    );
+    results = match;
+  } else {
+    results = fuse.search(query);
+  }
+
+  state.search.results = results
+    .map((r) => r.item)
     .slice(0, 10)
-    .filter(product => product.stock > 0);
+    .filter((product) => product.stock > 0);
 
-    if (state.search.results.length === 0) {
-        throw new Error(`No products found for "${query}"`);
-    }
+  if (state.search.results.length === 0) {
+    throw new Error(`No products found for "${query}"`);
+  }
 };
 
 // ── Cart Operations ───────────────────────────────────────────────────────────
+// STOCK SAFETY: All cart operations validate stock before modification.
+// Pack pricing is auto-calculated if packSize/packPrice are available.
 
-export const addTocart = function (barcode,quantity) {
-    // FIX: look up in search results
-    const product = state.search.results.find(
-        item => String(item.barcode) === String(barcode)
+export const addTocart = function (barcode, quantity) {
+  // Find product by barcode from cache or search results
+  let product;
+  const barcodeHit = barcodeMap.get(String(barcode));
+  if (barcodeHit) {
+    console.log("barcode was given");
+    product = barcodeHit;
+  } else {
+    product = state.search.results.find(
+      (item) => String(item.barcode) === String(barcode),
     );
+  }
 
-    if (!product) throw new Error('Product not found');
-    if (product.stock === 0) throw new Error('Item is out of stock');
+  if (!product) throw new Error("Product not found");
+  
+  // STOCK SAFETY: Prevent adding out-of-stock items
+  if (product.stock <= 0) throw new Error("Item is out of stock");
+  
+  // STOCK SAFETY: Prevent adding more than available
+  let qty = Number(quantity);
+  if (qty > product.stock) {
+    throw new Error(`Only ${product.stock} ${product.name} available`);
+  }
 
-    const existingItem = state.cart.find(
-        item => String(item.barcode) === String(barcode)
-    );
-    let qty = Number(quantity)
-    if (existingItem) {
-        existingItem.qty+= qty;
-        existingItem.total = existingItem.price * existingItem.qty;
-    } else {
-        state.cart.unshift({
-            id:      product.id,
-            barcode: product.barcode,
-            name:    product.name,
-            price:   +product.price,
-            qty:     qty,
-            total:   product.price * qty,
-        });
-        console.log(state.cart);
-    }
+  const existingItem = state.cart.find(
+    (item) => String(item.barcode) === String(barcode),
+  );
+  
+  if (existingItem) {
+    // STOCK SAFETY: Check if increasing quantity exceeds available stock
+    // if (existingItem.qty + qty > product.stock) {
+    //   throw new Error(`Cannot add ${qty}. Only ${product.stock} available.`);
+    // }
+    existingItem.qty += qty;
+  } else {
+    state.cart.unshift({
+      id: product.id,
+      barcode: product.barcode,
+      name: product.name,
+      price: +product.price,
+      qty: qty,
+      total: product.price * qty,
+      // PACK PRICING: Store pack metadata for future calculations
+      packSize: product.packSize || null,
+      packPrice: product.packPrice || null,
+    });
+  }
 
-    product.stock-= qty;
-    calcCartTotal();
+  // STOCK SAFETY: Deduct from product stock only once
+  product.stock -= qty;
+  
+  // Re-calculate total with pack pricing support
+  updateCartItemTotal(existingItem || state.cart[0]);
+  calcCartTotal();
 };
 
+/**
+ * Update cart item total considering pack pricing
+ * @private
+ */
+const updateCartItemTotal = (cartItem) => {
+  if (cartItem.packSize && cartItem.packPrice) {
+    // Use pack pricing logic if pack metadata available
+    const pricing = calculatePackPrice(
+      cartItem.qty,
+      cartItem.packSize,
+      cartItem.packPrice,
+      cartItem.price
+    );
+    cartItem.total = pricing.totalPrice;
+  } else {
+    // Standard unit pricing
+    cartItem.total = cartItem.price * cartItem.qty;
+  }
+};
+
+// STOCK SAFETY: Increase quantity with validation
 export const increaseQty = function (id) {
-    const item = state.cart.find(p => p.id == id);
-    if (!item) return;
+  const item = state.cart.find((p) => p.id == id);
+  if (!item) return;
+  console.log(state.search.results);
+  const product = state.products.find((p) => p.id == id);
+  
+  if (!product) return;
 
-    // FIX: use state.search.results, not state.search.products
-    const product = state.search.results.find(p => p.id == id);
-    if (!product) return;
+  // STOCK SAFETY: Prevent quantity increase if out of stock
+  if (product.stock <= 0) throw new Error("Item is out of stock");
 
-    if (product.stock === 0) throw new Error('Item is out of stock');
-
-    item.qty++;
-    item.total = item.price * item.qty;
-    product.stock--;
-
-    calcCartTotal();
+  item.qty++;
+  product.stock--;
+    
+  updateCartItemTotal(item);
+  calcCartTotal();
 };
 
+// STOCK SAFETY: Decrease quantity with safe restoration
 export const decreaseQty = function (id) {
-    const item = state.cart.find(p => p.id == id);
-    if (!item) return;
+  const item = state.cart.find((p) => p.id == id);
+  if (!item) return;
 
-    // FIX: use state.search.results
-    const product = state.search.results.find(p => p.id == id);
-    if (product) product.stock++;
+  // STOCK SAFETY: Restore stock when quantity decreases
+  const product = state.products.find((p) => p.id == id);
+  if (product) product.stock++;
 
-    if (item.qty === 1) {
-        state.cart = state.cart.filter(p => p.id != id);
-    } else {
-        item.qty--;
-        item.total = item.price * item.qty;
-    }
+  if (item.qty === 1) {
+    state.cart = state.cart.filter((p) => p.id != id);
+  } else {
+    item.qty--;
+    updateCartItemTotal(item);
+  }
 
-    calcCartTotal();
+  calcCartTotal();
 };
 
+// STOCK SAFETY: Remove item with complete stock restoration
 export const removeItem = function (id) {
-    const index = state.cart.findIndex(item => item.id == id);
-    if (index === -1) return;
+  const index = state.cart.findIndex((item) => item.id == id);
+  if (index === -1) return;
 
-    // FIX: use state.search.results
-    const product = state.search.results.find(p => p.id == id);
-    if (product) product.stock += state.cart[index].qty;
+  // STOCK SAFETY: Restore full quantity to stock
+  const product = state.search.results.find((p) => p.id == id);
+  if (product) product.stock += state.cart[index].qty;
 
-    state.cart.splice(index, 1);
-    calcCartTotal();
+  state.cart.splice(index, 1);
+  calcCartTotal();
 };
 
 // ── Transaction ───────────────────────────────────────────────────────────────
-
+// TRANSACTION ID GENERATION: Every transaction gets a unique ID for offline sync
 
 export const holdTransaction = function () {
-    // Placeholder — could be saved to sessionStorage or IndexedDB later
-    console.log('Transaction held:', state.cart, state.Transaction);
+  // Placeholder — could be saved to sessionStorage or IndexedDB later
+  console.log("Transaction held:", state.cart, state.Transaction);
 };
-export const transaction = function(input){
-    state.Transaction.received = input
 
+export const transaction = function (input) {
+  state.Transaction.received = input;
+};
 
-}
 export const cancelTransaction = function () {
-    // Restore stock for every item in the cart
-    state.cart.forEach(cartItem => {
-        // FIX: use state.search.results
-        const product = state.search.results.find(p => p.id === cartItem.id);
-        if (product) product.stock += cartItem.qty;
-    });
+  // Restore stock for every item in the cart
+  state.cart.forEach((cartItem) => {
+    // STOCK SAFETY: Full restoration on cancellation
+    const product = state.search.results.find((p) => p.id === cartItem.id);
+    if (product) product.stock += cartItem.qty;
+  });
 
-    state.cart = [];
-    state.Transaction = { total: 0, received: 0 };
+  state.cart = [];
+  state.Transaction = { total: 0, received: 0 };
 };
 
-// POST the completed sale to the server.
-// If offline (or the server errors), queue the sale in IndexedDB instead.
-// seperation of responsibility set transaction
+/**
+ * Prepare a transaction for checkout with unique transaction ID
+ * TRANSACTION ID GENERATION: Creates transactionId, deviceId, createdAt
+ */
+export const prepareTransaction = function () {
+  if (state.cart.length === 0) throw new Error("Cart is empty");
+  
+  const receiptDate = new Intl.DateTimeFormat("en-GB", {
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date());
 
-export const prepareTransaction = function(){
-        if (state.cart.length === 0) throw new Error('Cart is empty');
-    const receiptDate = new Intl.DateTimeFormat('en-GB', {
-        weekday: 'short',
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-        }).format(new Date());
+  // TRANSACTION ID GENERATION: Generate unique ID for this transaction
+  return {
+    transactionId: generateTransactionId(),
+    deviceId: getDeviceId(),
+    createdAt: new Date().toISOString(),
+    items: [...state.cart],
+    total: state.Transaction.total,
+    received: state.Transaction.received,
+    method: state.Transaction.method,
+  };
+};
+export const checkServer = async function () {
+  try {
+    const res = await fetch("api/health", { cache: "no-store" });
 
-    return  {
-        items:    [...state.cart],
-        total:    state.Transaction.total,
-        received: state.Transaction.received,
-        date:     receiptDate,
-        method:   state.Transaction.method,
+    return res.ok;
+  } catch (err) {
+    return false;
+  }
+};
 
-    };
-    state.Transaction.sale = sale
-    console.log(state.Transaction);
-}
 export const checkoutTransaction = async function (transaction) {
-    try {
-        console.log(JSON.stringify(transaction, null, 2));
+  console.log(JSON.stringify(transaction, null, 2));
 
-        const res = await fetch('/sales/api/checkout', {
-            method:  'POST',
-            headers: { 'Content-Type': 'application/json'},
-            body:    JSON.stringify(transaction),
-        });
+  const canReachServer = await checkServer();
 
-        if (!res.ok) throw new Error(`Server responded ${res.status}`);
+  let savedOnline = false;
 
-        console.log('Sale posted successfully');
-
-    } catch (err) {
-        // Offline or server error — queue locally and sync later
-        console.warn('Checkout failed, saving offline:', err.message);
-        await saveOfflineSale(transaction);
+  try {
+    if (!canReachServer) {
+      throw new Error("Server unreachable (offline mode)");
     }
 
-    // Reset regardless of online/offline outcome
-    state.cart = [];
-    state.Transaction = { total: 0, received: 0, method: 'cash' };
-    return transaction;
+    const res = await fetch("api/checkout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(transaction),
+    });
+
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      throw new Error(data.error || "Transaction rejected by server");
+    }
+
+    savedOnline = true;
+    // alert("Transaction saved online ✔");
+  } catch (err) {
+    console.warn("Switching to offline save:", err.message);
+
+    try {
+      let currOfflineSale = OfflineSale.getOfflineSales() || [];
+
+      // TRANSACTION ID GENERATION + OFFLINE QUEUE: Store transaction with ID metadata
+      currOfflineSale.push({
+        ...transaction,
+        syncStatus: "pending",
+        syncAttempt: 0,
+      });
+
+      OfflineSale.saveOfflineSale(currOfflineSale);
+
+      // alert("Saved offline. Will sync later ⚠");
+    } catch (offlineErr) {
+      console.error("Offline save failed:", offlineErr.message);
+      // alert("Critical error: transaction lost!");
+      throw offlineErr;
+    }
+  }
+
+  // Reset POS state after transaction
+  state.cart = [];
+  state.Transaction = {
+    total: 0,
+    received: 0,
+    method: "cash",
+  };
+
+  return {
+    transaction,
+    savedOnline,
+  };
 };
 
 // ── Offline Sync ──────────────────────────────────────────────────────────────
+// Offline queue management with transaction ID tracking
+
+/**
+ * Get count of pending offline transactions for UI indicator
+ * OFFLINE QUEUE VISIBILITY: Used to show "Pending Sync: X" in topbar
+ */
+export const getPendingOfflineCount = function () {
+  const sales = OfflineSale.getOfflineSales() || [];
+  return sales.filter((s) => s.syncStatus !== "synced").length;
+};
 
 // Call this when the app regains connectivity to flush queued sales.
 export const syncOfflineSales = async function () {
-    const sales = await getOfflineSales();
-    if (sales.length === 0) return;
+  const sales = OfflineSale.getOfflineSales() || [];
+  if (sales.length === 0) {
+    console.log("No offline sales to sync");
+    return { synced: 0, failed: 0 };
+  }
 
-    console.log(`Syncing ${sales.length} offline sale(s)…`);
+  let synced = 0;
+  let failed = 0;
+
+  for (let tx of sales) {
+    console.log("Syncing transaction:", tx.transactionId);
+    if (tx.syncStatus === "synced") continue;
 
     try {
-        const res = await fetch('/sales/api/sync', {
-            method:  'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body:    JSON.stringify(sales),
-        });
+      tx.syncStatus = "syncing";
+      tx.lastSyncAttempt = new Date().toISOString();
 
-        if (!res.ok) throw new Error(`Sync failed with status ${res.status}`);
+      const res = await fetch("api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(tx),
+      });
 
-        await clearOfflineSales();
-        console.log('Offline sales synced and cleared.');
+      const data = await res.json().catch(() => ({}));
 
+      if (!res.ok) {
+        tx.syncStatus = "pending";
+        const err = data.error || "Sync failed";
+        throw new Error(err);
+      }
+
+      tx.syncStatus = "synced";
+      synced++;
+      console.log(`Transaction ${tx.transactionId} synced successfully`);
     } catch (err) {
-        console.error('Could not sync offline sales:', err.message);
-        throw err;
+      tx.syncStatus = "pending";
+      let retryCount = tx.retryCount || 0;
+      tx.retryCount = retryCount + 1;
+      failed++;
+      console.error(
+        `Failed to sync sale (attempt ${tx.retryCount}):`,
+        err.message,
+      );
     }
+  }
+
+  // Save updated sales list
+  const syncedSales = sales.filter((s) => s.syncStatus !== "synced");
+  if (syncedSales.length === 0) {
+    OfflineSale.clearOfflineSales();
+    console.log("All transactions synced. Clearing offline queue.");
+  } else {
+    OfflineSale.saveOfflineSale(sales);
+    console.log(`${syncedSales.length} transactions still pending.`);
+  }
+
+  return { synced, failed, total: sales.length };
 };
-
-
-

@@ -19,6 +19,17 @@
     --dark:  rgba(44, 100, 230, 0.159);
     --innerShadow: inset 4px 4px 6px var(--dark), inset -4px -4px 5px var(--light);
     --outerShadow--innerShadow: inset 4px 4px 6px var(--light), inset -4px -4px 5px var(--dark);
+      --shadow-neu-inset2:
+    inset 0.18em 0.18em 2px var(--dark), inset -0.18em -0.18em 2px var(--light);
+        --bg: rgb(231, 234, 240);
+    --muted-foreground: oklch(0.5 0.02 250);
+    --shadow-neu: -8px -8px 18px var(--neu-light), 9px 9px 22px var(--neu-dark);
+    --shadow-neu-sm: -4px -4px 10px var(--neu-light), 5px 5px 12px var(--neu-dark);
+    --shadow-neu-inset: inset 4px 4px 8px var(--neu-dark), inset -4px -4px 8px var(--neu-light);
+    --shadow-neu-softinset: inset 4px 4px 8px var(--neu-dark),
+        inset -4px -4px 8px var(--neu-light);
+      --shadow-soft: 0 12px 40px -12px oklch(0.1 0.01 264 / 0.7);
+    --shadow-neu-pressed: inset 6px 6px 12px var(--neu-dark), inset -6px -6px 12px var(--neu-light);
 }
 *{
     font-family: sans-serif;
@@ -26,6 +37,34 @@
 body{
     background-color: var(--bg);
     
+}
+/* card */
+/* cards */
+    .neu-card {
+        background: var(--bg);
+        border-radius: 8px;
+        box-shadow: var(--shadow-neu);
+        border: 1px solid var(--color-gray-300);
+        color: var(--font-color);
+    }
+    .neu-card:hover {
+        box-shadow: var(--shadow-neu-sm);
+    }
+    .neu-card-inset {
+        background: var(--bg);
+        box-shadow: var(--shadow-neu-inset);
+        border-radius: 8px;
+        border: 1px solid var(--color-gray-300);
+    }
+/* pulse */
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.2); opacity: 0.6; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.offline-pulse {
+  animation: pulse 1s infinite;
 }
 
 .alert-container {

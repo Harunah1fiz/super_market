@@ -5,81 +5,535 @@
     <!-- <script type="module" src="src/js/controller/salesController.js"></script> -->
     {% block styles %}
     <link rel="stylesheet" href="{% static '/src/css/page/sale.css' %}">
+    <link rel="stylesheet" href="{% static '/src/css/page/addProduct.css' %}">
+    <link rel="stylesheet" href="{% static '/src/css/page/daily_reports.css' %}">
     {% endblock%}
+    {% block scripts %}
+<script type="module" src="{% static '/src/js/controller/reportController.js' %}"></script>
+{% endblock %}
     {% block pageName %} Daily Sales {%endblock%}
 {% block content %}
-    <section class="content px-5 py-2 overflow-y-scroll box-border h-9/10 mb-8">
-                    <div class="flex items-center justify-between">
-                        <p class="bg-clip-text text-transparent bg-linear-to-r from-cyan-600 to-blue-500 text-xl font-bold ">Dauda Sales</p>
-                            <div class="w-1/2">
-                            <section class="px-0 py-4">
-                            <div class="pagination flex justify-end items-center gap-3">
-                                <button class="cheveron left px-2 py-1 rounded-md  hover:bg-indigo-300  inset-shadow-sm inset-shadow-indigo-500/50 text-white items-center"><i data-lucide="chevron-left "></i></button>
-                                <span class="text-gray-600">Today</span>
-                                <button class="cheveron right px-2 py-1  hover:bg-indigo-300 rounded-md inset-shadow-sm inset-shadow-indigo-500/50 text-white items-center"><i data-lucide="chevron-right"></i></button>
-                            </div>
+  <section class="content overflow-y-scroll border p-6 h-9/10 mb-8 report-view relative">
+  <div class="flex items-center justify-between mb-4">
+    <!-- Report Information -->
+    <div>
+    <p class="text-xs uppercase tracking-wide text-gray-400">
+      Daily Report
+    </p>
+    <!-- Clickable Date -->
+    <button class="mt-1 flex items-center gap-2 text-xl font-semibold hover:text-cyan-600 transition-colors" id="report-date-btn">
+      <span id="report-date-text">
+      Today
+      </span>
+      <i class="w-5 h-5" data-lucide="chevron-down">
+      </i>
+    </button>
+    <div class="relative inline-block border">
+      <!-- Dropdown -->
+      <div class="hidden absolute left-0 mt-1 w-68 h-60 scrollbar-none rounded-xl border border-gray-200 bg-white shadow-xl z-50 overflow-y-scroll neu-card" id="report-dropdown">
+      <!-- Quick -->
+      <div class="p-2">
+        <p class="text-xs uppercase text-gray-400 px-2 mb-2">
+        Quick Access
+        </p>
+        <button class="dropdown-option neu-pressable" data-type="today">
+        Today
+        </button>
+        <button class="dropdown-option neu-pressable" data-type="yesterday">
+        Yesterday
+        </button>
+      </div>
+      <hr/>
+      <!-- Recent -->
+      <div class="p-2">
+        <p class="text-xs uppercase text-gray-400 px-2 mb-2">
+        Recent Periods
+        </p>
+        <button class="dropdown-option neu-pressable" data-type="last3days">
+        Last 3 Days
+        </button>
+        <button class="dropdown-option neu-pressable" data-type="last7days">
+        Last 7 Days
+        </button>
+        <button class="dropdown-option neu-pressable" data-type="last14days">
+        Last 14 Days
+        </button>
+      </div>
+      <hr/>
+      <!-- Calendar -->
+      <div class="p-2">
+        <p class="text-xs uppercase text-gray-400 px-2 mb-2">
+        Calendar
+        </p>
+        <button class="dropdown-option neu-pressable" data-type="thisweek">
+        This Week
+        </button>
+        <button class="dropdown-option neu-pressable" data-type="lastweek">
+        Last Week
+        </button>
+        <button class="dropdown-option neu-pressable" data-type="thismonth">
+        This Month
+        </button>
+        <button class="dropdown-option neu-pressable" data-type="lastmonth">
+        Last Month
+        </button>
+      </div>
+      <hr/>
+      <!-- Custom -->
+      <div class="p-2">
+        <button class="text-cyan-600 font-medium neu-pressable flex items-center gap-2" id="pick-date-btn">
+        📅 Pick a Date...
+        </button>
+      </div>
+      
+      </div>
+      <div class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50" id="date-modal">
+        <div class="bg-white rounded-xl p-6 w-96">
+        <h2 class="text-lg font-semibold mb-4">
+          Select Report Date
+        </h2>
+        <input class="w-full border rounded-lg px-3 py-2" id="report-date-input" type="date"/>
+        <div class="flex justify-end gap-3 mt-5">
+          <button class="px-4 py-2 rounded-lg bg-gray-200" id="cancel-date">
+          Cancel
+          </button>
+          <button class="px-4 py-2 rounded-lg bg-cyan-600 text-white" id="apply-date">
+          View Report
+          </button>
+        </div>
+        </div>
+      </div>
+    </div>
+    <p class="-mt-2 text-md text-gray-400">
+      Cashier:
+      <span class="font-medium bg-clip-text text-transparent bg-linear-to-r from-cyan-600 to-blue-500" id="cashier-name">
+      Amaka O.
+      </span>
+    </p>
+    </div>
+    <!-- Date Navigation -->
+    <section class="px-0 py-4">
+    <div class="pagination flex justify-end items-center gap-3">
+      <button class="cheveron neu-pressable neu left px-2 py-1 rounded-md text-white items-center" data-direction="prev" title="Previous day">
+      <i data-lucide="chevron-left">
+      </i>
+      </button>
+      <span class="text-gray-600" id="current-day-label">
+      Today
+      </span>
+      <button class="cheveron neu-pressable neu right px-2 py-1 rounded-md text-white items-center" data-direction="next" disabled="" title="Next day">
+      <i data-lucide="chevron-right">
+      </i>
+      </button>
+    </div>
+    </section>
+  </div>
+  <section class="today_summary gap-4 mb-8 grid grid-cols-4 pt-4">
+    <!-- <div class="sale-stat-card">
+                                  <div class="sale-stat-header">
+                                      <i data-lucide="trending-up" class="w-4 h-4" ></i>
+                                      <p class="text-gray-500 text-sm font-light">Today Sales</p>
+                                  </div>
+                                  <h2 class="stat-card-value">N14,235.12</h2>
+                              </div> -->
+    <div class="neu neu-pressable p-5">
+    <div class="stat-card-content">
+      <div class="stat-card-info">
+      <p class="stat-label">
+        Today Sales
+      </p>
+      <p class="stat-value">
+        N14,235.12
+      </p>
+      </div>
+      <div class="stat-icon">
+      <i class="w-5 h-5" data-lucide="trending-up">
+      </i>
+      </div>
+    </div>
+    </div>
+    <div class="neu neu-pressable p-5">
+    <div class="stat-card-content">
+      <div class="stat-card-info">
+      <p class="stat-label">
+        Cash Collected
+      </p>
+      <p class="stat-value">
+        N14,235.12
+      </p>
+      </div>
+      <div class="stat-icon">
+      <i class="w-5 h-5" data-lucide="trending-up">
+      </i>
+      </div>
+    </div>
+    </div>
+    <div class="neu neu-pressable p-5">
+    <div class="stat-card-content">
+      <div class="stat-card-info">
+      <p class="stat-label">
+        Card/Transfer
+      </p>
+      <p class="stat-value">
+        N14,235.12
+      </p>
+      </div>
+      <div class="stat-icon">
+      <i class="w-5 h-5" data-lucide="trending-up">
+      </i>
+      </div>
+    </div>
+    </div>
+    <div class="neu neu-pressable p-5">
+    <div class="stat-card-content">
+      <div class="stat-card-info">
+      <p class="stat-label">
+        transactions
+      </p>
+      <p class="stat-value">
+        N14,235.12
+      </p>
+      </div>
+      <div class="stat-icon">
+      <i class="w-5 h-5" data-lucide="trending-up">
+      </i>
+      </div>
+    </div>
+    </div>
+    <div class="neu neu-pressable p-5">
+    <div class="stat-card-content">
+      <div class="stat-card-info">
+      <p class="stat-label">
+        item sold
+      </p>
+      <p class="stat-value">
+        N14,235.12
+      </p>
+      </div>
+      <div class="stat-icon">
+      <i class="w-5 h-5" data-lucide="trending-up">
+      </i>
+      </div>
+    </div>
+    </div>
+    <div class="sale-stat-card expected-cash">
+    <div class="sale-stat-header">
+      <i class="w-4 h-4" data-lucide="trending-up">
+      </i>
+      <p class="text-gray-500 text-sm font-light">
+      Expected Cash
+      </p>
+    </div>
+    <h2 class="stat-card-value">
+      N14,235.12
+    </h2>
+    </div>
+  </section>
+  <section class="neu-inset p-4 mb-8">
+    <h2 class="text-xl font-semibold text-gray-800 mb-4">
+    Report Something
+    </h2>
+    <div class="flex gap-2 sm:grid-cols-2 report-options">
+      <!-- <i data-lucide="receipt"></i> -->
+       <!-- Record unexpected or manual expenses -->
+    <!-- ITEM 1 -->
+      <button class="neu neu-pressable flex items-center gap-4 rounded-md border border-white/10 bg-white/5 p-3 text-left transition hover:border-white/30 hover:shadow-md active:scale-[0.99]" data-type="expense">
+      <div class="text-3xl report-icon">
+      <i data-lucide="receipt"></i>
+      </div>
+      <span>
+      <span class="block text-base font-semibold">
+      Expense Report
+      </span>
+      <span class="block text-sm text-gray-400">
+        Record unexpected or manual expenses
+      </span>
+      </span>
+    </button>
+    <!-- ITEM 2 -->
+    <button class="neu neu-pressable flex items-center gap-4 rounded-md border border-white/10 bg-white/5 p-4 text-left transition hover:border-white/30 hover:shadow-md active:scale-[0.99]" data-type="stock">
+      <div class="text-3xl report-icon">
+      <i data-lucide="package"></i>
+      </div>
+      <span>
+      <span class="block text-base font-semibold">
+        Stock Adjustment
+      </span>
+      <span class="block text-sm text-gray-400">
+        Update missing or damaged inventory
+      </span>
+      </span>
+    </button>
+    <!-- ITEM 3 -->
+    <button class="neu neu-pressable flex items-center gap-4 rounded-md border border-white/10 bg-white/5 p-4 text-left transition hover:border-white/30 hover:shadow-md active:scale-[0.99]" data-type="cash">
+      <div class="text-3xl report-icon">
+      <i data-lucide="wallet"></i>
+      </div>
+      <span>
+      <span class="block text-base font-semibold">
+        Cash Difference
+      </span>
+      <span class="block text-sm text-gray-400">
+        Report cash shortages or excess
+      </span>
+      </span>
+    </button>
+    <!-- ITEM 4 -->
+    <button class="neu neu-pressable flex items-center gap-4 rounded-md border border-white/10 bg-white/5 p-4 text-left transition hover:border-white/30 hover:shadow-md active:scale-[0.99]" data-type="incident">
+      <div class="text-3xl report-icon">
+      <i data-lucide="triangle-alert"></i>
+      </div>
+      <span>
+      <span class="block text-base font-semibold">
+        Incident Report
+      </span>
+      <span class="block text-sm text-gray-400">
+        Report system issues or store incidents
+      </span>
+      </span>
+    </button>
+    </div>
+  </section>
+  <section class="neu-sm mb-8">
+    <h2 class="mb-3 text-lg font-semibold p-4 border-b-gray-300">
+    Today's reports
+    </h2>
+    <div class="rounded-2xl">
+    <!-- EMPTY STATE (toggle manually or via JS later) -->
+    <div class="p-6 text-center text-sm text-gray-400 hidden" id="emptyState">
+      No reports yet. Tap any option above to add one.
+    </div>
+    <!-- REPORT ITEM 1 -->
+    <div class="flex items-start gap-3 border-b border-gray-300 p-3">
+      <span class="text-2xl">
+      💸
+      </span>
+      <div class="min-w-0 flex-1">
+      <div class="flex items-center justify-between gap-2">
+        <p class="font-medium">
+        Expense Report
+        </p>
+        <span class="text-xs text-gray-400">
+        10:24 AM
+        </span>
+      </div>
+      <p class="mt-0.5 truncate text-sm text-gray-400">
+        Bought cleaning supplies for store maintenance
+      </p>
+      </div>
+      <span class="ml-2 px-2 py-1 text-xs rounded-full bg-yellow-500 text-yellow-400">
+      submitted
+      </span>
+    </div>
+    <!-- REPORT ITEM 2 -->
+    <div class="flex items-start gap-3 border-b border-gray-300 p-3">
+      <span class="text-2xl">
+      📦
+      </span>
+      <div class="min-w-0 flex-1">
+      <div class="flex items-center justify-between gap-2">
+        <p class="font-medium">
+        Stock Adjustment
+        </p>
+        <span class="text-xs text-gray-400">
+        12:10 PM
+        </span>
+      </div>
+      <p class="mt-0.5 truncate text-sm text-gray-400">
+        5 units of milk marked as damaged
+      </p>
+      </div>
+      <span class="ml-2 px-2 py-1 text-xs rounded-full bg-green-500/15 text-green-400">
+      Approved
+      </span>
+    </div>
+    <!-- REPORT ITEM 3 -->
+    <div class="flex items-start gap-3 border-b-gray-300 p-3">
+      <span class="text-2xl">
+      💰
+      </span>
+      <div class="min-w-0 flex-1">
+      <div class="flex items-center justify-between gap-2">
+        <p class="font-medium">
+        Cash Difference
+        </p>
+        <span class="text-xs text-gray-400">
+        2:45 PM
+        </span>
+      </div>
+      <p class="mt-0.5 truncate text-sm text-gray-400">
+        Shortage of ₦1,200 at closing shift
+      </p>
+      </div>
+      <span class="ml-2 px-2 py-1 text-xs rounded-full bg-red-500/15 text-red-400">
+      Flagged
+      </span>
+    </div>
+    </div>
+  </section>
+  <section>
+    <h2 class="mb-3 text-lg font-semibold p-4 border-b-gray-300">
+    Offline pending transactions
+    </h2>
+    <div class="flex gap-4 ">
+    <div class="neu-sm p-4 flex-1">
+      <!-- HEADER -->
+      <div class="flex items-center justify-between border-b border-white/10 px-5 py-3 ">
+      <div>
+        <h2 class="text-base font-semibold">
+        Transaction log
+        </h2>
+        <p class="text-xs text-gray-400">
+        Last Sync:10:24Am
+        </p>
+      </div>
+      <div class="">
+        <span class="px-2 py-1 text-xs rounded-full neu-pill text-red-700">
+        3 entries
+        </span>
+      </div>
+      <button class="neu-pressable btn-sync font-bold">
+        <i class="w-3 h-3" data-lucide="refresh-cw">
+        </i>
+        <span>Sync</span>
+        </button>
+      </div>
+      <!-- TABLE WRAPPER -->
+      <div class="max-h-80 overflow-auto">
+      <table class="w-full text-sm">
+        <!-- HEADER -->
+        <thead class="sticky top-0 bg-black/40 backdrop-blur text-xs uppercase tracking-wide text-blue-700">
+        <tr>
+          <th class="px-5 py-2 text-left font-medium">
+          Date
+          </th>
+          <th class="px-5 py-2 text-left font-medium">
+            ID
+          </th>
+          <th class="px-5 py-2 text-right font-medium">
+            Amount
+          </th>
+          <th class="px-5 py-2 text-left font-medium">
+            Method
+          </th>
+          <th class="px-5 py-2 text-left font-medium">
+            Attempt
+          </th>
+          <th class="px-5 py-2 text-left font-medium">
+            Status
+          </th>
+          
+          <th class="px-5 py-2 text-left font-medium">
+          Time
+          </th>
+        </tr>
+        </thead>
+        <!-- BODY -->
+        <tbody class="offline-transactions">
+        <!-- ROW 1 -->
+        <tr class="border-t border-white/10">
+          <td class="px-5 py-2.5 text-gray-400 tabular-nums">
+          10:24 AM
+          </td>
+          <td class="px-5 py-2.5 font-mono text-xs">
+          TXN-001
+          </td>
+          <td class="px-5 py-2.5 text-right font-medium">
+          ₦18,420
+          </td>
+          <td class="px-5 py-2.5 text-gray-400">
+          Cash
+          </td>
+          <td class="px-5 py-2.5">
+          <span class="px-2 py-1 text-xs rounded-full bg-green-500/15 text-green-400">
+            Success
+          </span>
+          </td>
+        </tr>
+        <!-- ROW 2 -->
+        <tr class="border-t border-white/10">
+          <td class="px-5 py-2.5 text-gray-400 tabular-nums">
+          11:05 AM
+          </td>
+          <td class="px-5 py-2.5 font-mono text-xs">
+          TXN-002
+          </td>
+          <td class="px-5 py-2.5 text-right font-medium">
+          ₦9,800
+          </td>
+          <td class="px-5 py-2.5 text-gray-400">
+          Card
+          </td>
+          <td class="px-5 py-2.5">
+          <span class="px-2 py-1 text-xs rounded-full bg-yellow-500/15 text-yellow-400">
+            Pending
+          </span>
+          </td>
+        </tr>
+        <!-- ROW 3 -->
+        <tr class="border-t border-white/10">
+          <td class="px-5 py-2.5 text-gray-400 tabular-nums">
+          12:45 PM
+          </td>
+          <td class="px-5 py-2.5 font-mono text-xs">
+          TXN-003
+          </td>
+          <td class="px-5 py-2.5 text-right font-medium">
+          ₦6,120
+          </td>
+          <td class="px-5 py-2.5 text-gray-400">
+          Transfer
+          </td>
+          <td class="px-5 py-2.5">
+          <span class="px-2 py-1 text-xs rounded-full bg-red-500/15 text-red-400">
+            Failed
+          </span>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+    <section class="neu-inset mt-4 mb-4 p-4 flex-1">
+      <h2 class="mb-3 text-lg font-semibold text-blue-700">
+      End of shift check
+      </h2>
+      <div class="space-y-4 p-4 rounded-2xl">
+      <!-- EXPECTED CASH -->
+      <div class="flex items-center justify-between">
+        <span class="text-sm text-gray-400">
+        Expected Cash
+        </span>
+        <span class="font-semibold">
+        ₦125,000
+        </span>
+      </div>
+      <!-- CASH COUNT INPUT -->
+      <div class="space-y-2">
+        <label class="text-sm" for="counted">
+        Cash Counted
+        </label>
+        <input class="w-full h-12 neu-inset rounded-xl bg-white/5 border border-white/10 px-4 text-base font-medium focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent" id="counted" inputmode="numeric" placeholder="Enter amount" type="text">
+        </input>
+      </div>
+      <!-- DIFFERENCE -->
+      <div class="flex items-center justify-between">
+        <span class="text-sm">
+        Difference
+        </span>
+        <span class="text-gray-400 font-semibold" id="difference">
+        —
+        </span>
+      </div>
+      <!-- SUBMIT BUTTON -->
+      <button class="w-full h-12 neu-sm neu-pressable text-blue-700 font-semibold rounded-xl hover:bg-blue-700/10 active:bg-blue-700/20 transition" id="submitShift">
+        Submit End-of-Shift Report
+      </button>
+      </div>
+    </section>
+    </div>
+  </section>
+  {% include 'partials/reportModal.html' %}
 
-
-                        </section>
-                            </div>
-                        </div>
-                    </div>
-                    <section class="modules mb-8  rounded-md  py-5 justify-between  flex  shadow-gray-400">
-                        <div class="flex text-gray-500 gap-5 border-gray-300 shadow-md/50 rounded-lg border ">
-                            <!-- <i data-lucide="home" class="w-5 h-5 inline-block text-gray-500"></i> <span class="text-gray-500">/</span> <span class="text-gray-700 font-medium">Category List</span> -->
-                            <div class="flex flex-col gap-2 ">
-                            <p>Sales</p>
-                            <h2 class="text-2xl font-semibold text-black ">N14,235.12</h2>
-                            <p>10k this month</p>
-                            </div>
-                            <div class="avater bg-indigo-100  rounded-md w-12 h-12 flex items-center justify-center grow-0 shrink-0">
-                                <i data-lucide="store" class="w-8 h-8"></i>
-                            </div>
-                        </div>
-                        <div class="flex text-gray-500 gap-5 border-r border-gray-300 px-6 shadow-md/50 rounded-lg  py-4">
-                            <!-- <i data-lucide="home" class="w-5 h-5 inline-block text-gray-500"></i> <span class="text-gray-500">/</span> <span class="text-gray-700 font-medium">Category List</span> -->
-                            <div class="flex flex-col gap-2 ">
-                            <p>Profit</p>
-                            <h2 class="text-2xl font-semibold text-black ">N14,235.12</h2>
-                            <p></p>
-                            </div>
-                            <div class="avater bg-indigo-100  rounded-md w-12 h-12 flex items-center justify-center grow-0 shrink-0">
-                                <i data-lucide="wallet" class="w-8 h-8"></i>
-                            </div>
-                        </div>
-                        <div class="flex text-gray-500 gap-5 border-r border-gray-300 px-6 shadow-md/50 rounded-lg  py-4 ">
-                            <!-- <i data-lucide="home" class="w-5 h-5 inline-block text-gray-500"></i> <span class="text-gray-500">/</span> <span class="text-gray-700 font-medium">Category List</span> -->
-                            <div class="flex flex-col gap-2 ">
-                            <p>Transaction</p>
-                            <h2 class="text-2xl font-semibold text-black ">N14,235.12</h2>
-                            <p>12⬆ than yestarday</p>
-                            </div>
-                            <div class="avater bg-indigo-100  rounded-md w-12 h-12 flex items-center justify-center grow-0 shrink-0">
-                                <i data-lucide="arrow-left-right" class="w-8 h-8"></i>
-                            </div>
-                        </div>
-                        <div class="flex text-gray-500 gap-5 0 px-6 shadow-md/50 rounded-lg  py-4 ">
-                            <!-- <i data-lucide="home" class="w-5 h-5 inline-block text-gray-500"></i> <span class="text-gray-500">/</span> <span class="text-gray-700 font-medium">Category List</span> -->
-                            <div class="flex flex-col gap-2 ">
-                            <p>Hour</p>
-                            <h2 class="text-2xl font-semibold text-black ">10</h2>
-                            <p>over shop life time</p>
-                            </div>
-                            <div class="avater bg-indigo-100  rounded-md w-12 h-12 flex items-center justify-center grow-0 shrink-0">
-                                <i data-lucide="clock" class="w-8 h-8"></i>
-                            </div>
-                        </div>
-                    </section>
-                    <section>
-                    <section class="salesSummary bg-white rounded-md px-3 py-5 shadow-md/50 shadow-gray-400">
-                        <h2 class="text-xl font-semibold text-gray-800 mb-4">Daily Sales Summary</h2>
-                            
-                            <div>
-                                <button></button>
-                            </div>
-                    </section>
-                    
-                            </section>
-                            
-                </section>
+  </section>
 {% endblock %}

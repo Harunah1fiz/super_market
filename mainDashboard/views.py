@@ -17,3 +17,9 @@ def staffSale(request):
     }
     return render(request,'dashboard/staff_profit.html',context)
 
+def monthlyReport(request):
+    context = {
+        'active_page': 'Monthly Report'
+    }
+    return render(request,'dashboard/monthly_report.html',context)
+

@@ -8,7 +8,9 @@ from django.db import transaction
 from django.utils.dateparse import parse_datetime
 from django.db.models import F
 from .models import Sale, SaleItem
-from product.models import Product
+
+from product.models import Product, StockMovement
+from django.utils import timezone
 # Create your views here.
 def sale(request):
     context = {
@@ -26,8 +28,8 @@ def checkout(request):
         print(f"Received data: {data}")
 
         parsed_date = parse_datetime(data.get('date'))
+        print(f"Parsed date: {parsed_date}")
         if not parsed_date:
-            from django.utils import timezone
             parsed_date = timezone.now()
 
         with transaction.atomic():
@@ -51,9 +53,27 @@ def checkout(request):
                 inventory.quantity = F('quantity') - int(item['qty'])
                 inventory.save()
                 inventory.refresh_from_db()
+                StockMovement.objects.create(
+                    product = product,
+                    quantity_change = int(item['qty']),
+                    movement_type = 'sold',
+
+                    
+                )
                 print(f"Updated inventory for {product.name}: {inventory.quantity} remaining")
         return JsonResponse({'message': 'sale Saved successfully'})
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=400)
+    # traceback.print_exc()
+    # return JsonResponse({
+    #     "error": str(e),
+    #     "type": type(e).__name__
+    # }, status=400)
+    
+
+
+#saver healthcheck endpoint
+def health_check(request):
+    return JsonResponse({"status": "ok"})
 
 

@@ -100,11 +100,18 @@
                     </div>
                     <div class="neu neu-pressable p-5 tone-profit">
                         <div class="stat-card-content">
-                            <div class="stat-card-info">
+                            <!-- <div class="stat-card-info">
                                 <p class="stat-label">
                                     Monthly Profit
                                 </p>
                                 <p class="stat-value">{{ monthly_sales|floatformat:2 }}</p>
+                                <p class="stat-hint">{{ stock_added_this_month }} Added this month</p>
+                            </div> -->
+                            <div class="stat-card-info">
+                                <p class="stat-label">
+                                    Product in Stock
+                                </p>
+                                <p class="stat-value">{{ total_product_store }}</p>
                                 <p class="stat-hint">{{ stock_added_this_month }} Added this month</p>
                             </div>
                         
@@ -175,7 +182,64 @@
                     </div>
 
 
-                </section>
+        </section>
+        <section class="expiry-section mt-6 neu-inset overflow-hidden mb-4">
+                    <div class="neu expiry-card p-4">
+
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h2 class="text-lg font-bold text-red-700">Expiring Soon</h2>
+                <p class="text-xs text-gray-400">
+                    Products needing attention
+                </p>
+            </div>
+
+            <div class="neu-inset px-3 py-1 text-xs font-bold text-red-800">
+                {{ expiring_products|length }} items
+            </div>
+        </div>
+
+    {% for batch in expiring_products %}
+    <div class="alert-item capitalize mt-3 mb-3">
+        <div class="alert-product">
+            <div class="alert-product-top">
+                <p class="alert-product-name font-semibold capitalize">{{ batch.product.name }}</p>
+            </div>
+            <p class="text-xs text-gray-400">
+                {{ batch.remaining_quantity }} units left
+            </p>
+        </div>
+                            
+        <div class="alert-stats">
+            <div>
+                <p class="alert-stat-label">Batch No</p>
+                <p class="alert-stat-value danger">{{ batch.batch_number }}</p>
+            </div>
+
+            <div>
+                <p class="alert-stat-label">Remaining products</p>
+                <p class="alert-stat-value danger">{{ batch.remaining_quantity }}</p>
+            </div>
+
+            <div>
+                <p class="alert-stat-label">Days left</p>
+                <p class="alert-stat-value danger">{{ batch.days_to_expiry }}</p>
+            </div>
+        </div>
+
+    </div>
+    
+
+    {% empty %}
+
+    <div class="neu-inset p-4 text-center text-sm text-gray-400">
+        No expiring products 
+    </div>
+
+    {% endfor %}
+
+</div>
+        </section>
                 <section class="inventory-section mt-6 neu overflow-hidden">
 
                     <div class="inventory-header">
@@ -199,26 +263,26 @@
                             </tr>
                         </thead>
                         <tbody>
-                            
+                            {% for high_value_product in high_value_inventory %}
                             <tr class="inventory-table-row">
                                 <td>
-                                    <div class="product-box">
-                                        <p class="product-name">Peak Milk</p>
+                                    <div class="product-box capitalize">
+                                        <p class="product-name">{{ high_value_product.name }}</p>
 
                                         <p class="product-meta">
-                                            SKU-101 · Dairy
+                                            · {{ high_value_product.category.name }}
                                         </p>
                                     </div>
                                 </td>
                                 <td class="right mono">
-                                    120
+                                    {{ high_value_product.inventory.quantity }}
                                 </td>
 
                                 <td class="right mono">
-                                    $12
+                                    {{ high_value_product.pricing.retail_price|floatformat:2 }}
                                 </td>
                                 <td class="right value-text">
-                                    $1,440
+                                    {{ high_value_product.stock_value|floatformat:2 }}
                                 </td>
                                 <td class="">
                                     <div class="percent-wrapper">
@@ -226,75 +290,35 @@
                                     <div class="percent-bar">
                                         <div
                                         class="percent-fill"
-                                        style="width: 65%;"
+                                        style="width: {{ high_value_product.value_percent|floatformat:1 }}%;"
                                         ></div>
                                     </div>
 
                                     <span class="percent-text">
-                                        16.5%
+                                        {{ high_value_product.value_percent|floatformat:1 }}%
                                     </span>
 
                                     </div>
                                 </td>
                                 <td class="">
-                                    <span class="neu-pill status-badge status-healthy font-bold ">
+                                    <div class="flex items-center justify-center">
+                                    <span class="neu-pill status-badge status-{{high_value_product.stock_status}} font-bold ">
                                             <span class="status-dot"></span>
-                                            Healthy
+                                            {{ high_value_product.stock_status|capfirst }}
                                     </span>
+                                    </div>
                                 </td>
 
                             </tr>
-                            <tr>
-                                <td>
-                                    <div class="product-box">
-                                        <p class="product-name">Peak Milk</p>
-
-                                        <p class="product-meta">
-                                            SKU-101 · Dairy
-                                        </p>
-                                    </div>
-                                </td>
-                                <td class="right mono">
-                                    120
-                                </td>
-
-                                <td class="right mono">
-                                    $12
-                                </td>
-                                <td class="right value-text">
-                                    $1,440
-                                </td>
-                                <td class="">
-                                    <div class="percent-wrapper">
-
-                                    <div class="percent-bar">
-                                        <div
-                                        class="percent-fill"
-                                        style="width: 65%;"
-                                        ></div>
-                                    </div>
-
-                                    <span class="percent-text">
-                                        16.5%
-                                    </span>
-
-                                    </div>
-                                </td>
-                                <td class="">
-                                    <span class="neu-pill status-badge status-healthy font-bold ">
-                                            <span class="status-dot"></span>
-                                            Healthy
-                                    </span>
-                                </td>
-
-                            </tr>
+                            {% endfor %}
+                            
                         </tbody>
                         </table>
                     </div>
                 </section>
-                <section class="category-section">
+                <section class="category-section mt-6">
 
-        <div class="category-header">
+        <div class="category-header mt-5">
 
             <div>
 
@@ -381,15 +405,6 @@
                 <span>{{ category.sold_30days }} sold / 30d</span>
                 </div>
 
-                <div class="category-progress">
-
-                <div
-                    class="category-progress-fill"
-                    style="width: 70%;"
-                ></div>
-
-                </div>
-
             </div>
 
             </div>
@@ -397,7 +412,7 @@
         </div>
 
 </section>
-<section class="movement-grid grid grid-cols-3 gap-4 mb-5">
+<section class="movement-grid grid grid-cols-3 gap-4 mb-5 mt-10">
 
     <!-- FAST MOVING -->
         
@@ -420,7 +435,7 @@
         </div>
 
         <div class="fast-list">
-
+            {% for product in fast_moving %}
         <div class="fast-item">
 
             <div class="fast-top">
@@ -428,21 +443,21 @@
             <div class="fast-product">
 
                 <div class="fast-emoji">
-                🥤
+                <img src="{{ product.image.url }}" alt="" srcset="" class="rounded-full w-8 h-8 object-cover">
                 </div>
 
                 <div>
-                <p class="fast-name">Coca Cola 500ml</p>
+                <p class="fast-name">{{product.name}}</p>
 
                 <p class="fast-meta">
-                    1280 units sold
+                    {{product.sold_30days}} units sold
                 </p>
                 </div>
 
             </div>
 
             <p class="fast-revenue">
-                $3,840
+                {{product.revenue_30days}}
             </p>
 
             </div>
@@ -450,11 +465,12 @@
             <div class="progress-bar">
             <div
                 class="progress-fill"
-                style="width: 92%;"
+                style="width: {{product.rev_parcentage}}%;"
             ></div>
             </div>
 
         </div>
+        {%endfor%}
 
         </div>
 
@@ -481,13 +497,13 @@
         </div>
 
         <div class="slow-grid">
-
+        {% for product in slow_moving%}
         <div class="slow-card">
 
             <div class="slow-top">
 
             <div class="fast-emoji">
-                🍵
+                <img src="{{ product.image.url }}" alt="" srcset="" class="rounded-full w-8 h-8 object-cover">
             </div>
 
             <span class="slow-badge">
@@ -497,15 +513,16 @@
             </div>
 
             <p class="slow-name">
-            Premium Tea Tin
+            {{product.name}}
             </p>
 
             <div class="slow-meta">
-            <span>120 left</span>
-            <span>2/month</span>
+            <span>{{product.inventory.quantity}} left</span>
+            <span>{{product.sold_30days}}/month</span>
             </div>
 
         </div>
+        {% endfor %}
 
     </div>
 
@@ -529,40 +546,42 @@
         </div>
 
     </div>
-
-    <div class="timeline-wrapper">
+    <div class="">
+    <div class="timeline-wrapper ">
 
         <div class="timeline-line"></div>
 
         <!-- item -->
-
+        {% for movement in timeline %}
         <div class="timeline-item">
 
         <div class="timeline-icon success">
             <i data-lucide="arrow-up-right" class="w-4.5 h-4.5"></i>
         </div>
 
-        <div class="timeline-card neu">
+        <div class="timeline-card ">
 
             <div class="timeline-card-top">
 
             <p class="timeline-event-title">
-                Coca Cola 500ml restocked
+                {{ movement.product.name }} {{movement.movement_type|capfirst}}
             </p>
 
             <span class="timeline-time">
-                2m ago
+                {{movement.timestamp|timesince}} ago
             </span>
 
             </div>
 
             <p class="timeline-detail">
-            +20 units · Warehouse A
+            {{movement.quantity_change}} units ·
             </p>
 
         </div>
+       
 
     </div>
+ {% endfor %}
 
     <!-- item -->
 
@@ -646,6 +665,8 @@
 
         </div>
 
+        </div>
+        </div>
         </div>
 
     </div>

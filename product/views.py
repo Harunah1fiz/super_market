@@ -9,9 +9,9 @@ from django.db.models import Sum, F, Count,ExpressionWrapper, DecimalField
 from django.db.models.functions import Coalesce,Cast
 from decimal import Decimal
 from django.utils import timezone
-from .models import Product, Inventory, Category, Pricing, ProductAttribute, StockMovement
+from .models import Product, Inventory, Category, Pricing, ProductAttribute, StockMovement, InventoryBatch
 from sales_monitor.models import Sale, SaleItem
-from .services import get_product_profit_stats,calculate_opening_stock,calculate_turnover
+from .services import get_product_profit_stats,calculate_opening_stock,calculate_turnover, generate_batch_number
 from django.db.models import Q
 from .forms import(
     ProductForm,
@@ -84,7 +84,7 @@ def inventory_report(request):
     # summary section
     inventory_value = products.aggregate(
         total_value=Coalesce(Sum('stock_value'), Decimal('0.00'))
-    )
+    )['total_value']
 
     low_stock_qs = Inventory.objects.filter(
     quantity__lte=F('low_stock_threshold')
@@ -111,12 +111,13 @@ def inventory_report(request):
     
 
     
-    
-    monthly_sales = Sale.objects.filter(
-        date__gte=start_month
-    ).aggregate(
-        total=Coalesce(Sum('total'), Decimal('0.00'))
-    )
+    #total product in store
+    total_product_store = products.count()
+    # monthly_sales = Sale.objects.filter(
+    #     date__gte=start_month
+    # ).aggregate(
+    #     total=Coalesce(Sum('total'), Decimal('0.00'))
+    # )
     # stock added this month
     stock_added_this_month = StockMovement.objects.filter(
         timestamp__gte=start_month,
@@ -129,6 +130,116 @@ def inventory_report(request):
     critical_products = Inventory.objects.filter(
         quantity__lte=F('low_stock_threshold'),).prefetch_related('product'
         )
+    today = timezone.now().date()
+
+    next_7_days = today + timedelta(days=7)
+    expiry_products = (InventoryBatch.objects.filter(
+        expiry_date__isnull=False,
+        expiry_date__lte=next_7_days,
+        remaining_quantity__gt=0
+    ).select_related('product', 'product__category').order_by('expiry_date'))
+    expiry_summary = expiry_products.aggregate(
+        total_expiring=Coalesce(Sum('remaining_quantity'), 0)
+    )['total_expiring']
+    for batch in expiry_products:
+        days_left = (batch.expiry_date - today).days
+        batch.days_to_expiry = days_left
+        print(batch.product.name, batch.expiry_date, batch.days_to_expiry)
+
+        if days_left <= 5:
+            batch.expiry_status = 'warning'
+        elif days_left <=10:
+            batch.expiry_status = 'critical'
+        else:
+            batch.expiry_status='healthy'
+
+    
+    #high value inventory
+    high_value_inventory = products.order_by('-stock_value')[:7]
+    for product in high_value_inventory:
+        inventory = product.inventory
+        pricing = product.pricing
+        quantity = inventory.quantity
+        threshold = inventory.low_stock_threshold
+
+        sales_30d = product.sale_items.filter(sale__date__gte=date_30days_ago).aggregate(
+            total_sold = Coalesce(Sum('quantity'), 0)
+        )['total_sold']
+
+        daily_velocity = sales_30d / 30 if sales_30d > 0 else 0
+
+        if quantity == 0:
+            product.stock_status = 'out'
+        
+        elif quantity <= threshold and daily_velocity > 2:
+            product.stock_status = 'critical'
+        elif quantity > threshold * 3 and daily_velocity < 1:
+            product.stock_status = 'overstocked'
+        elif daily_velocity < 1:
+            product.stock_status = 'slow-moving'
+        else:
+            product.stock_status='healthy'
+
+        if product.productattribute.is_expiry:
+            expiring_batches = InventoryBatch.objects.filter(
+                expiry_date__lte = today + timedelta(days=7)).exists()
+            
+            if expiring_batches:
+                product.stock_status = 'expiring_risk'
+
+        if inventory_value > 0:
+            product.value_percent = round((product.stock_value / inventory_value) * 100, 1)
+        else:
+            product.value_percent = 0
+    
+    for p in high_value_inventory:
+        print(p.name, p.stock_value, p.value_percent)
+
+
+
+    
+    # fast moving
+    goal_target = 10000
+    fast_moving = (
+        products.annotate(
+            sold_30days = Coalesce(
+                Sum(
+                    'sale_items__quantity',
+                    filter = Q(sale_items__sale__date__gte=date_30days_ago)
+                ),0
+            ),
+            revenue_30days= Coalesce(
+                Sum(
+                    'sale_items__itemTotal',
+                    filter =Q(sale_items__sale__date__gte=date_30days_ago)
+                ),
+                Decimal('0.00')
+            )
+
+        ).order_by('-sold_30days')[:5]
+    )
+    for p in fast_moving:
+        p.revenue_parcentage = round((p.revenue_30days / goal_target) * 100, 1) if goal_target > 0 else 0
+        p.rev_parcentage = min(p.revenue_parcentage, 100)
+        
+
+    slow_moving = (
+    products.annotate(
+        sold_30days=Coalesce(
+            Sum(
+                'sale_items__quantity',
+                filter=Q(sale_items__sale__date__gte=date_30days_ago)
+            ),
+            0
+        )
+    )
+    .filter(inventory__quantity__gt=0)
+    .order_by('sold_30days')[:5]
+)
+    timeline = StockMovement.objects.select_related(
+    'product',
+    'product__category'
+    ).order_by('-timestamp')[:10]
 
     context = {
         'products': products,
@@ -142,16 +253,24 @@ def inventory_report(request):
 
         'total_products': inventory_summary['total_products'],
 
-        'monthly_sales': monthly_sales['total'],
+        'total_product_store': total_product_store,
 
         'damaged_stock_count': damage_stock_summary['total_damaged_stock'],
 
-        'inventory_value': inventory_value['total_value'],
+        'inventory_value': inventory_value,
 
         'difference' : low_stock_summary['total_low_stock'] - out_of_stock_summary['total_out_of_stock'],
 
-
         'critical_products': critical_products,
+
+        'expiring_summary': expiry_summary,
+        #high value inventory
+        'high_value_inventory': high_value_inventory,
+        # movement
+        "expiring_products": expiry_products,
+        "fast_moving": fast_moving,
+        "slow_moving": slow_moving,
+        "timeline": timeline,
 
     }
 
@@ -312,6 +431,15 @@ def addProduct(request):
             inventory.product = product
             inventory.total_stock_lifetime = inventory.quantity
             inventory.save()
+            
+            InventoryBatch.objects.create(
+                product= product,
+                quantity= inventory.quantity,
+                remaining_quantity = inventory.quantity,
+                expiry_date = request.POST.get('expiry_date') or None,
+                batch_number='BATCH-052526-0001'
+        
+            )
 
             pricing = pricing_form.save(commit=False)
             pricing.product = product
@@ -320,7 +448,11 @@ def addProduct(request):
             attrs = attribute_form.save(commit=False)
             attrs.product = product
             attrs.save()
-
+            StockMovement.objects.create(
+                product= product,
+                quantity_change=inventory.quantity,
+                movement_type = 'added',
+            )
             return redirect("products")
         
     else:
@@ -352,6 +484,7 @@ def addCategory(request):
         "category_form": category_form,
     }
     return render(request, 'product/category_list.html', context)
+# add restock
 
 def categories(request):
     if request.method == 'POST':
@@ -469,8 +602,10 @@ def active_products(request):
 
 def edit_product(request, pk):
     product = Product.objects.get(pk=pk)
+    
     inventory = Inventory.objects.get(product=product)
     pricing = Pricing.objects.get(product=product)
+
     attributes = ProductAttribute.objects.get(product=product)
     product_stats = get_product_profit_stats(product)
     if request.method == 'POST':
@@ -507,16 +642,31 @@ def edit_product(request, pk):
     }
     return render(request, 'product/add_product.html', context)
 
+
 @csrf_exempt
-def addQuantity(request, pk):
+def add_stock(request, pk):
     if request.method != 'POST':
         return JsonResponse({'error': 'Invalid method'}, status=405)
     try:
         data = json.loads(request.body)
         quantity_to_add = int(data.get('quantity', 0))
         low_inventory_threshold = int(data.get('lowInventory', 0))
+        date_expiry = data.get('expiry_date') or None
         product  = Product.objects.get(pk=pk)
+        attribute = product.productattribute
         inventory = product.inventory
+        batch = InventoryBatch.objects.create(
+            product = product,
+            quantity = quantity_to_add,
+            remaining_quantity = quantity_to_add,
+            expiry_date = date_expiry if attribute.is_expiry else None,
+            batch_number = generate_batch_number()
+        )
+        StockMovement.objects.create(
+            product=product,
+            quantity=quantity_to_add,
+            movement_type = 'restocked',
+        )
         inventory.quantity = F('quantity') + quantity_to_add
         inventory.low_stock_threshold = low_inventory_threshold
         inventory.total_stock_lifetime = F('total_stock_lifetime') + quantity_to_add
@@ -532,6 +682,7 @@ def addQuantity(request, pk):
     except Product.DoesNotExist:
         return JsonResponse({'error': 'Product not found'}, status=404)
 
+
 @csrf_exempt
 def toggleProductStatus(request, pk):
     if request.method != 'POST':
@@ -540,6 +691,7 @@ def toggleProductStatus(request, pk):
         product = Product.objects.get(pk=pk)
         product.is_active = not product.is_active
         product.save()
+
         return JsonResponse({'message': f'Product "{product.name}" status toggled to {"active" if product.is_active else "inactive"}.'})
     except Product.DoesNotExist:
         return JsonResponse({'error': 'Product not found'}, status=404)

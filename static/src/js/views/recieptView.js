@@ -1,60 +1,66 @@
 import { formatCurrency } from "../helper.js";
+import { playSound } from "../utils/sound.js";
 import View from "./View.js";
 
-class ReceiptView extends View{
-    _overlay = document.querySelector('.modal-overlay');
-    _modal = document.querySelector('[data-modal="check-out"]')
-    _parentElement = this._modal.querySelector('.content');
+class ReceiptView extends View {
+  _overlay = document.querySelector(".modal-overlay");
+  _modal = document.querySelector('[data-modal="check-out"]');
+  _parentElement = this._modal.querySelector(".content");
 
-    open() {
-        this._overlay.classList.remove('hidden');
-        this._modal.classList.remove('hidden');
-    }
+  open() {
+    this._overlay.classList.remove("hidden");
+    this._modal.classList.remove("hidden");
+  }
 
-    close() {
-        this._overlay.classList.add('hidden');
-        this._modal.classList.add('hidden');
-    }
+  close() {
+    this._overlay.classList.add("hidden");
+    this._modal.classList.add("hidden");
+  }
 
-        addHandlerClose() {
-        this._modal.addEventListener('click', (e) => {
-            if (e.target.closest('.modal-close')) {
-                this.close();
-            }
-        });
-    }
-    addHandlerPrint(handler) {
-    this._modal.addEventListener('click', e => {
-        const btn = e.target.closest('.btn-print');
-        if (!btn) return;
-        console.log(btn)
-        
-        handler();
+  addHandlerClose() {
+    this._modal.addEventListener("click", (e) => {
+      if (e.target.closest(".modal-close")) {
+        this.close();
+      }
     });
-    }
-    addHandlerSaveAndPrint(handler){
-        this._modal.addEventListener('click', e=>{
-            const btn = e.target.closest('.btn-save-print');
-            if(!btn) return;
-            console.log(btn);
-            handler();
-        })
-    }
+  }
+  addHandlerPrint(handler) {
+    this._modal.addEventListener("click", (e) => {
+      const btn = e.target.closest(".btn-print");
+      if (!btn) return;
+      console.log(btn);
+      playSound("success");
+      handler();
+    });
+  }
+  addHandlerSaveAndPrint(handler) {
+    this._modal.addEventListener("click", (e) => {
+      const btn = e.target.closest(".btn-save-print");
+      if (!btn) return;
+      console.log(btn);
+      playSound("success");
+      handler();
+    });
+  }
 
-    _generateMarkup() {
-        return `
+  _generateMarkup() {
+    return `
             <div class="text-center mb-3">
                 <h3 class="font-bold text-2xl">Ghaji Store</h3>
                 <p class="text-xs">${this._data.date}</p>
             </div>
 
             <div class="border-t border-b py-2">
-                ${this._data.items.map(item => `
+                ${this._data.items
+                  .map(
+                    (item) => `
                     <div class="flex justify-between text-sm">
                         <span>${item.name} x${item.qty}</span>
                         <span>${formatCurrency(item.total)}</span>
                     </div>
-                `).join('')}
+                `,
+                  )
+                  .join("")}
             </div>
 
             <div class="mt-2 text-sm">
@@ -72,9 +78,9 @@ class ReceiptView extends View{
                 </div>
             </div>
         `;
-    }
+  }
 
-printReceipt(transaction) {
+  printReceipt(transaction) {
     const receiptHTML = `
     <html>
     <head>
@@ -102,18 +108,22 @@ printReceipt(transaction) {
     </head>
     <body>
         <div class="center">
-            <h3>My Store</h3>
+            <h3>Ghaji Store</h3>
             <p>${new Date().toLocaleString()}</p>
         </div>
 
         <div class="divider"></div>
 
-        ${transaction.items.map(item => `
+        ${transaction.items
+          .map(
+            (item) => `
             <div class="row">
                 <span>${item.name} x${item.qty}</span>
                 <span>₦${item.total}</span>
             </div>
-        `).join('')}
+        `,
+          )
+          .join("")}
 
         <div class="divider"></div>
 
@@ -147,11 +157,10 @@ printReceipt(transaction) {
     </html>
     `;
 
-    const win = window.open('', '', 'width=300,height=600');
+    const win = window.open("", "", "width=300,height=600");
     win.document.write(receiptHTML);
     win.document.close();
-}
-
+  }
 }
 
 export default new ReceiptView();

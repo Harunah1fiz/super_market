@@ -2,7 +2,8 @@ from django.db.models import Sum, F, DecimalField, ExpressionWrapper, Q, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from datetime import timedelta
-from .models import StockMovement
+from .models import StockMovement, InventoryBatch
+from django.utils import timezone
 
 
 def get_product_profit_stats(product):
@@ -134,3 +135,17 @@ def calculate_sales_velocity(product, days=30):
     velocity = sold / days
 
     return round(velocity, 2)
+
+def generate_batch_number():
+        today = timezone.now().strftime('%Y%m%d')
+        last_batch = InventoryBatch.objects.filter(
+            batch_number__startswith= f'BATCH-{today}'
+        ).order_by('-id').first()
+
+        if last_batch:
+            last_number = int(last_batch.batch_number.split('-')[-1])
+            new_number = last_number + 1
+        else:
+            new_number = 1
+
+        return f'BATCH-{today}-{new_number:04d}'

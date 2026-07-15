@@ -52,6 +52,17 @@ class Inventory(models.Model):
     def is_low_stock(self):
         return self.quantity <= self.low_stock_threshold
 
+class InventoryBatch(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='inventory_batches')
+    quantity = models.PositiveIntegerField()
+    remaining_quantity = models.PositiveIntegerField()
+    expiry_date = models.DateField(null=True, blank=True)
+    batch_number= models.CharField(max_length=100)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.product.name} - {self.batch_number}"
+    
 
 class Pricing(models.Model):
     product = models.OneToOneField(Product, on_delete=models.CASCADE)
@@ -79,10 +90,9 @@ class Pricing(models.Model):
     
 class ProductAttribute(models.Model):
     product = models.OneToOneField(Product, on_delete=models.CASCADE)
-    
+    is_expiry = models.BooleanField(default=False)
     fragile = models.BooleanField(default=False)
     biodegradable = models.BooleanField(default=False)
-    expiry_date = models.DateField(null=True, blank=True)
 
 """ these fields in the table change in different rate
     product info changes rarely,inventory changes daily sometimes hourly

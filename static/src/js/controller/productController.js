@@ -72,6 +72,7 @@ const removeProductImage = function(){
 const controlAddtoStock = async function(data){
     await model.addQuantity(data);
     ProductState._renderUpdateStock(model.state.productInfo);
+    ProductState.renderSuccessAlert(model.state.message);
 }
 
 

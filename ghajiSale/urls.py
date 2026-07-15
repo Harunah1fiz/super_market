@@ -24,4 +24,5 @@ urlpatterns = [
     path('', include('mainDashboard.urls')),
     path('sales/', include('sales_monitor.urls')),
     path('product/', include('product.urls')),
+    path('api/dashboard/', include('analytics.urls'))
 ]+ static(settings.MEDIA_URL, document_root = settings.MEDIA_ROOT)

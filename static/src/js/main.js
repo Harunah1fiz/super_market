@@ -1,4 +1,4 @@
-lucide.createIcons();
+
 document.addEventListener("DOMContentLoaded", () => {
 let accBtn = document.querySelector('#menu-btn');
 const panel = accBtn.nextElementSibling;
@@ -12,6 +12,9 @@ const LogoSmEle = document.querySelector('#logo-sm')
 const input = document.getElementById('product-image');
 const holder = document.querySelector('.image-holder');
 let checked = false
+
+
+// online and offline status
 
 
 

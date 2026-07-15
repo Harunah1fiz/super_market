@@ -1,8 +1,10 @@
-class ProductView {
+import View from "../views/View.js";
+
+class ProductView extends View{
     _parentElement = document.querySelector('.tab-menu');
     _tabsContent = document.querySelectorAll('.panel__content');
     _tabs = document.querySelectorAll('.tab-link');
-    _expiration = this._parentElement.querySelector('#date')
+    _expiration = this._parentElement.querySelector('#expiry')
     addHandlerTab() {
         this._parentElement.addEventListener('click', e => {
             const clicked = e.target.closest('.tab-link');
@@ -31,14 +33,17 @@ addHandlerExpiredCheck() {
     });
 }
 addHandlerAddStock(handler){
-    const addStockBtn = this._parentElement.querySelector('.confirm__addstock');
+    console.log(this._parentElement);
+    let addStockBtn = this._parentElement.querySelector('.confirm__addstock');
     addStockBtn.addEventListener('click', () => {
         const quantityInput = this._parentElement.querySelector('#Add-quantity');
         const lowInventoryInput = this._parentElement.querySelector('#inventory-report');
+        const expiry_date = this._parentElement.querySelector('#batch-expiry').value
+        
         const productId = document.querySelector('#product_id').value;
         const quantity = Number(quantityInput.value) || 0;
         const lowInventory = Number(lowInventoryInput.value) || 0;
-        handler({ quantity, lowInventory, id: productId });
+        handler({ quantity, lowInventory,expiry_date, id: productId });
     });
 }
 

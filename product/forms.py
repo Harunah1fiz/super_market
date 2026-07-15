@@ -1,5 +1,5 @@
 from django import forms
-from .models import Product,Inventory,Pricing,ProductAttribute,Category
+from .models import InventoryBatch, Product,Inventory,Pricing,ProductAttribute,Category
 
 class ProductForm(forms.ModelForm):
     class Meta:
@@ -30,13 +30,17 @@ class PricingForm(forms.ModelForm):
 class ProductAttributeForm(forms.ModelForm):
     class Meta:
         model = ProductAttribute
-        fields = ["fragile", "biodegradable", "expiry_date"]
-        widgets = {
-            'expiry_date': forms.DateInput(attrs={'type': 'date'})
-        }
+        fields = ["fragile", "biodegradable","is_expiry"]
+        
 
 
 class categoryForm(forms.ModelForm):
     class Meta:
         model = Category
         fields = ["name", "description", "category_image"]
+
+
+class InventoryBatchForm(forms.ModelForm):
+    class Meta:
+        model = InventoryBatch
+        fields = ["quantity", "expiry_date",]

@@ -66,7 +66,7 @@ export default class View{
     setTimeout(() => {
         alertEl.classList.add('fade-out');
         setTimeout(() => alertEl.remove(), 300);
-    }, 3000);
+    }, 4000);
 
     // manual close
     alertEl.querySelector('.close')?.addEventListener('click', () => {
@@ -121,8 +121,11 @@ export default class View{
         <button class="close"><span>×</span></button>
         </div>
         `
-        this._clear();
         this.alertContainer.insertAdjacentHTML('afterbegin', markup)
+        
+        const alertEl = this.alertContainer.firstElementChild;
+
+        this._handleAlertLifecycle(alertEl);
     }
 
     renderSuccessAlert(message = this.message){

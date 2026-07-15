@@ -32,3 +32,4 @@ function init(){
     product_listView.addHandlerSaveChanges(ControlSaveChanges)
 }
 init()
+lucide.createIcons();

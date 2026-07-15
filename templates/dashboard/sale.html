@@ -3,43 +3,67 @@
 {% block title %} SalesMonitor {% endblock %}
 {% block styles %}
     <link rel="stylesheet" href="{% static '/src/css/page/sale.css' %}">
+    <link rel="stylesheet" href="{% static '/src/css/page/addProduct.css' %}">
 {% endblock%}
 {% block scripts %}
-<script type="module" src="{% static '/src/js/controller/salesController.js' %}?v=2"></script>
+<script type="module" src="{% static '/src/js/controller/salesController.js' %}"></script>
 {% endblock %}
 
 {% block content %}
 
-    <section class="content px-6 py-2 overflow-y-scroll box-border h-9/10 mb-8">
+    <section class="content px-6 py-2 overflow-y-scroll box-border h-10/10 mb-8">
+    <!-- SYNC BUTTON -->
+    <!-- <div class="flex justify-end mb-3">
+        <button class="btn-sync neo-btn px-4 py-2 rounded-md bg-blue-500 hover:bg-blue-600 text-white flex items-center gap-2">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            <span class="sync-text">Sync</span>
+        </button>
+    </div> -->
     <section class="meter grid grid-cols-1 md:grid-cols-2 gap-6 ">
         <div class="saleSearch neo-inner border flex flex-col h-full text-black ">
             <!-- Search Box -->
-            <div class="search mb-4">
+            <div class="search mb-4 relative">
                 <label class="block text-sm font-medium mb-1">Search Product</label>
-                <div class="inputText flex items-center  rounded-md p-2.5">
+                <div class="customCheckBoxHolder">
+                    <input type="checkbox" id="cCB1" class="customCheckBoxInput">
+                    <label for="cCB1" class="customCheckBoxWrapper">
+                        <div class="customCheckBox">
+                            <div class="inner">Look-Up</div>
+                        </div>
+                    </label>
+
+                </div>
+                                <div class="inputText flex items-center  rounded-md p-2.5 gap-2">
                     <i data-lucide="search" class="w-5 h-5 text-gray-500"></i>
                     <input 
                     type="text"
                     placeholder="Search product name / scan barcode"
-                    class="product__search_field flex-1 ml-3 outline-none"
+                    class="product__search_field flex-1 ml-2 font-bold text-[13px] outline-none"
+                    autofocus
                     >
+                    <!-- <button class="btn-lookup neo-btn p-1 rounded text-sm" title="Quick lookup">
+                        <i data-lucide="qr-code" class="w-4 h-4"></i>
+                    </button> -->
+                    <button class="btn-clear neu neu-pressable p-1" title="Clear input">
+                        <i data-lucide="x" class="w-4 h-4 hover:text-red-600"></i>
+                    </button>
                 </div>
             </div>
     <!-- Category Filters -->
-    <div class="categories flex gap-2  p-2 mb-2 h-12">
+    <!-- <div class="categories flex gap-2  p-2 mb-2 h-12">
       <button class="neo-btn ">All</button>
       <button class=" neo-btn ">Drinks</button>
       <button class="  neo-btn ">Snacks</button>
       <button class="  neo-btn ">Toiletries</button>
       <button class="  neo-btn ">Household</button>
-    </div>
+    </div> -->
 
     <!-- Product List -->
-    <div class="productList rounded-md p-3 overflow-y-hidden h-85 border border-black">
+    <div class="neu-inset productList h-85">
       <p class="font-semibold text-gray-600 mb-2">Products</p>
 
       <!-- Example Product Row -->
-      <ul class="product__list h-full overflow-y-scroll py-5 relative">
+      <ul class="product__list h-full overflow-y-scroll py-5 relative ">
         <div class="absolute top-1 font-bold text-[15px] text-red-600 left-5 flex items-center gap-1.5">
           <i data-lucide="smile" class="w-8 h-8"></i>
           <span>Start by searching for a product. thank you</span>
@@ -173,7 +197,7 @@
         </button>
 
         <button type="button" class="btn-save-print px-4 py-2 rounded-md bg-green-500 hover:bg-green-600 text-white">
-            Save & Print
+            Save Tran
         </button>
     </div>
 </div>

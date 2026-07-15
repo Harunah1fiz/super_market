@@ -1,34 +1,33 @@
 import View from "./View.js";
 
-class CartView extends View{
-    _parentElement = document.querySelector('.tableBody')
-    _message = 'item added to cart'
-    _errorMessage = 'item removed'
+class CartView extends View {
+  _parentElement = document.querySelector(".tableBody");
+  _message = "item added to cart";
+  _errorMessage = "item removed";
 
-    _generateMarkup(){
-        return this._data.map(item => this._Markup(item))
-        .join('');
-    }
+  _generateMarkup() {
+    return this._data.map((item) => this._Markup(item)).join("");
+  }
 
-    addHandlerUpdateQty(handler) {
-    this._parentElement.addEventListener('click', e => {
-        const btn = e.target.closest('.btn--update-cart');
-        if (!btn) return;
-        console.log(btn);
-        const item = btn.closest('.cartItem');
-        if (!item) return;
+  addHandlerUpdateQty(handler) {
+    this._parentElement.addEventListener("click", (e) => {
+      const btn = e.target.closest(".btn--update-cart");
+      if (!btn) return;
+      console.log(btn);
+      const item = btn.closest(".cartItem");
+      if (!item) return;
 
-        const { id } = item.dataset;
-        const { updateCart } = btn.dataset;
+      const { id } = item.dataset;
+      const { updateCart } = btn.dataset;
+      console.log(id,updateCart);
 
-        if (!updateCart || !id) return;
+      if (!updateCart || !id) return;
 
-        handler(updateCart, id);
+      handler(updateCart, id);
     });
-}
+  }
 
-
-    _Markup(product) {
+  _Markup(product) {
     return `
     <tr class="cartItem relative" data-id="${product.id}">
         <td>${product.name}</td>
@@ -58,11 +57,11 @@ class CartView extends View{
         <td class="delete absolute -right-4 animate-fadeInLeft delay-100 hidden btn--update-cart" data-update-cart="del">❌</td>
     </tr>
     `;
-}
+  }
 
-    printReceipt(transaction) {
-        console.log(transaction);
-        const receiptHTML = `
+  printReceipt(transaction) {
+    console.log(transaction);
+    const receiptHTML = `
         <html>
         <head>
             <title>Receipt</title>
@@ -79,9 +78,13 @@ class CartView extends View{
 
             <hr/>
 
-            ${transaction.items.map(item => `
+            ${transaction.items
+              .map(
+                (item) => `
                 <p>${item.name} x${item.qty} - ₦${item.price}</p>
-            `).join('')}
+            `,
+              )
+              .join("")}
 
             <hr/>
 
@@ -99,13 +102,31 @@ class CartView extends View{
         </html>
     `;
 
-    const win = window.open('', '', 'width=300,height=600');
+    const win = window.open("", "", "width=300,height=600");
     win.document.write(receiptHTML);
     win.document.close();
-};
+  }
 
+  /**
+   * SCAN SUCCESS UX: Highlight the most recently added cart item
+   * Adds a subtle animation to draw attention to the new item
+   */
+  highlightLastItem() {
+    try {
+      const rows = this._parentElement.querySelectorAll(".cartItem");
+      if (rows.length === 0) return;
+
+      const lastRow = rows[0]; // Most recent item is first
+      lastRow.style.backgroundColor = "#d1fae5";
+      lastRow.style.transition = "background-color 0.3s ease";
+
+      setTimeout(() => {
+        lastRow.style.backgroundColor = "";
+      }, 800);
+    } catch (err) {
+      console.warn("Highlight animation failed:", err.message);
+    }
+  }
 }
 
-
-
-export default new CartView()
+export default new CartView();

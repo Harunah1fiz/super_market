@@ -43,7 +43,9 @@ INSTALLED_APPS = [
     'accounts',
     'mainDashboard',
     'product',
+    'analytics',
     'sales_monitor',
+    'reports',
     'widget_tweaks'
 ]
 

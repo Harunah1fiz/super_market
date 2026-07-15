@@ -780,7 +780,7 @@
     background: rgb(231, 234, 240);
     border: 1px solid var(--color-gray-300);
 
-    box-shadow:var(--shadow-neu);
+    box-shadow:;
 }
 .timeline-icon i{
     
@@ -811,17 +811,17 @@
 
   padding: 0.75rem;
 
-  border-radius: 1rem;
+  border-radius: 1.5rem;
 
   background: rgb(231, 234, 240);
 
-  box-shadow:var(--shadow-neu);
+  box-shadow: -8px -8px 18px rgb(231, 234, 240), 9px 9px 22px var(--color-gray-300);
 
-  transition: all 0.2s ease;
+  transition: all 0.3s ease;
 }
 
 .timeline-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-2.5px);
 }
 
 /* top row */

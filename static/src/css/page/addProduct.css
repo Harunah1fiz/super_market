@@ -2,14 +2,14 @@
 :root{
     --bg: rgb(231, 234, 240);
     --light: #ffffff;
-        --dark:  rgba(44, 100, 230, 0.159);
+    --dark:  rgba(44, 100, 230, 0.159);
     --card: rgb(231, 234, 240);
     --muted: oklch(0.91 0.012 250);
     --muted-foreground: oklch(0.5 0.02 250);
 
     --accent: oklch(0.9 0.025 260);
     --accent-foreground: oklch(0.28 0.06 260);
-    --radius: 1.25rem;
+    --radius: 0.5rem;
      /* Neumorphic surface — single tone for bg + cards */
     --background: oklch(0.93 0.012 250);
     --foreground: oklch(0.28 0.03 255);
@@ -384,4 +384,29 @@
 
 .status-overstocked .status-dot {
   background: #7c3aed;
+}
+
+.status-expiring_risk {
+  color: #F43F5E;
+}
+
+.status-expiring_risk .status-dot {
+  background: #F43F5E;
+}
+
+
+.status-critical {
+  color: #F97316;
+}
+
+.status-critical .status-dot {
+  background: #F97316;
+}
+
+.status-slow-moving {
+  color: #FACC15;
+}
+
+.status-slow-moving .status-dot {
+  background: #FACC15;
 }
